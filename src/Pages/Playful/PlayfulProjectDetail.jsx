@@ -263,7 +263,7 @@ const PlayfulProjectDetail = () => {
               <img
                 src={project.src}
                 alt={project.title}
-                className="aspect-[4/3] w-full rounded-[1rem] object-cover"
+                className="aspect-video w-full rounded-[1rem] object-cover"
               />
             </div>
           </div>

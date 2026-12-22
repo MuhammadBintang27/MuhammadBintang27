@@ -13,6 +13,20 @@ export const PROJECTS = [
     "Corepotek is a product of Paripurna Sentosa Digital, where I work as a Full-Stack Developer. It is a multi-tenant pharmacy management system consisting of a pharmacy web application and a separate admin console. The pharmacy app covers the full operational cycle: inventory and stock opname, purchase orders, goods receiving and supplier debt, consignment, a point-of-sale cashier with promotions and discounts, receivables, and profit-and-loss reporting. The admin console handles client registration, menu and role assignment, user management, and activity logs.",
   tags: ["Healthcare", "Web Development", "Business Management"],
 },
+{
+  slug: "psd-pos",
+  title: "PSD POS",
+  description: "Offline-First Point of Sale",
+  category: "Web, Desktop & Mobile App · Business Tool",
+  year: "2026",
+  role: "Full-Stack Developer",
+  src: "/project/psdpos.webp",
+  github: null,
+  ctaLink: "",
+  summary:
+    "PSD POS is a product of Paripurna Sentosa Digital, built for coffee shops and food courts. The cashier PC runs as a local server through a Tauri desktop app (Go backend + MariaDB), so the cashier, waiter tablets, and kitchen printers keep working when the internet goes down; once online, transactions sync to the cloud without duplicates. It covers a cashier with tables and takeaway, a live table map, order monitoring, shifts and cash advances, ingredient stock, multi-tenant food-court closing, and profit-and-loss reports. A print station sends receipts and kitchen tickets to 58mm thermal printers, and an Android app (Capacitor) lets waiters take orders at the table.",
+  tags: ["Point of Sale", "Offline-First", "Desktop & Mobile"],
+},
  {
   slug: "darahtanyoe",
   title: "DarahTanyoe",

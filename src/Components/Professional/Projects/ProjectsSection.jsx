@@ -91,7 +91,7 @@ const ProjectsSection = () => {
           transition: 'opacity 0.18s ease, scale 0.18s ease, rotate 0.18s ease',
         }}
       >
-        <div className="relative h-[220px] w-[360px] overflow-hidden rounded-xl shadow-[0_20px_60px_rgba(0,0,0,0.5)]">
+        <div className="relative h-[207px] w-[360px] overflow-hidden rounded-[1.1rem] border-[5px] border-[#e8e0c2] bg-[#e8e0c2] shadow-[0_20px_60px_rgba(0,0,0,0.5)]">
           {PROJECTS.map((project, index) => (
             <img
               key={project.slug}
@@ -99,7 +99,7 @@ const ProjectsSection = () => {
               alt={project.title}
               loading="lazy"
               decoding="async"
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full rounded-[0.8rem] object-cover"
               style={{
                 opacity: hoveredIndex === index ? 1 : 0,
                 transition: 'opacity 0.16s ease',
@@ -126,12 +126,12 @@ const ProjectsSection = () => {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.94, opacity: 0 }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full max-w-sm overflow-hidden rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]"
+              className="w-full max-w-sm overflow-hidden rounded-2xl border-[5px] border-[#e8e0c2] bg-[#e8e0c2] shadow-[0_20px_60px_rgba(0,0,0,0.6)]"
             >
               <img
                 src={PROJECTS[longPressIndex].src}
                 alt={PROJECTS[longPressIndex].title}
-                className="h-56 w-full object-cover"
+                className="aspect-video w-full rounded-[0.8rem] object-cover"
               />
               <div className="bg-[#12141b] px-4 py-3">
                 <p className="text-sm font-semibold text-[#e8e0c2]">{PROJECTS[longPressIndex].title}</p>

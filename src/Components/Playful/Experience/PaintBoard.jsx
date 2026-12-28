@@ -12,8 +12,7 @@ const noise = (n) => {
 };
 
 const ROWS = EXPERIENCES.length;
-const PAINTS = ['#E5301E', '#F0A716']; // taken in turn by each phase
-const paintOf = (row) => PAINTS[row % PAINTS.length];
+const PAINT = '#F0A716'; // one gold spill; the lettering is red
 const STOP = 2; // the bug's stop, this many steps into a row
 
 // One path: across a row, down its far side, back across the next. `tops` holds
@@ -94,11 +93,10 @@ const runShape = (length, seed, foot) => {
 };
 // Rounds off the inside of the corner where the bar turns down.
 const SHOULDER = 'M-0.2,0.3L-1,0.35C-0.6,0.36 -0.34,0.5 -0.26,1L0,1L0,0.3Z';
-// Where a run lands on the next colour: it pools, with fingers and a drip bleeding into it.
+// Where a run lands on the next bar: it swells round the corner and lets a drip go.
 const POOL =
-  'M-0.2,-0.9C-0.22,-0.5 -0.36,-0.35 -0.36,0C-0.36,0.2 -0.24,0.33 -0.1,0.36C0.04,0.4 -0.02,0.74 0.13,0.74C0.28,0.74 0.22,0.37 0.42,0.35' +
-  'C0.66,0.34 0.86,0.34 0.86,0.21C0.86,0.09 0.66,0.1 0.54,0.05C0.44,0 0.5,-0.06 0.62,-0.07C0.86,-0.08 1.2,-0.06 1.2,-0.2' +
-  'C1.2,-0.33 1,-0.36 0.85,-0.36C0.55,-0.37 0.3,-0.45 0.2,-0.9Z';
+  'M-0.2,-0.9C-0.22,-0.5 -0.36,-0.35 -0.36,0C-0.36,0.2 -0.24,0.33 -0.1,0.36C0.04,0.4 -0.02,0.74 0.13,0.74' +
+  'C0.28,0.74 0.22,0.37 0.42,0.35L0.85,-0.36C0.55,-0.37 0.3,-0.45 0.2,-0.9Z';
 
 const POP = 'transition-transform duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)]';
 
@@ -126,15 +124,15 @@ const Pour = ({ size }) => {
     <svg ref={ref} viewBox="-0.5 -3.4 3 3.8" className="absolute overflow-visible" style={{ left: 0, top: -2.9 * size, width: 3 * size, height: 3.8 * size }}>
       <path
         d="M0.3,-1.8C-0.15,-1.7 -0.24,-1.25 -0.24,-0.75C-0.24,-0.45 -0.34,-0.3 -0.36,0L0.75,-0.33C0.4,-0.36 0.22,-0.5 0.2,-0.75C0.18,-1 0.3,-1.08 0.5,-1.04Z"
-        fill={paintOf(0)}
+        fill={PAINT}
         className="transition-transform delay-300 duration-500 ease-in"
         style={{ transformOrigin: '0px -1.8px', transform: `scaleY(${tipped ? 1 : 0})` }}
       />
       <g transform="translate(0.19 -1.85)" className="drop-shadow-[0.07px_0.1px_0_rgba(36,26,18,0.2)]">
         <g className="transition-transform duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)]" style={{ transform: `rotate(${tipped ? -110 : -20}deg)` }}>
           <g transform="scale(0.0075) translate(-145 -60)">
-            <CanBody color={paintOf(0)} />
-            <circle cx="145" cy="194" r="36" fill={paintOf(0)} />
+            <CanBody color={PAINT} />
+            <circle cx="145" cy="194" r="36" fill={PAINT} />
           </g>
         </g>
       </g>
@@ -162,7 +160,7 @@ const Puddle = ({ size, width, open }) => {
     `V0.26${wave(end, 0.26, crest + (end - crest) * 0.65, 0.12)}${wave(crest + (end - crest) * 0.65, 0.12, crest + (end - crest) * 0.3, 0.28)}` +
     `${wave(crest + (end - crest) * 0.3, 0.28, crest, 0.14)}C${f + 0.95},0.14 ${f + FOOT},-0.1 ${f + FOOT},-0.8Z`;
   return (
-    <svg className="absolute top-full overflow-visible" style={{ left: -full * 0.03, width: full, height: size }} fill={paintOf(ROWS - 1)}>
+    <svg className="absolute top-full overflow-visible" style={{ left: -full * 0.03, width: full, height: size }} fill={PAINT}>
       {/* Spreads sideways first, then sags */}
       <g transform={`scale(${size})`}>
         <g className="transition-transform duration-1000 ease-out" style={{ transformOrigin: `${f}px 0`, transform: `scaleX(${open ? 1 : 0})` }}>
@@ -206,7 +204,6 @@ const Trail = ({ cells, size, width, target, onStep, drips, starts, turns }) => 
   const hop = useTransform(pos, (v) => (still ? 0 : -Math.abs(Math.sin(Math.PI * v)) * size * 0.45));
   const band = size * 0.72;
   const centre = (c) => [(c.x + 0.5) * size, (c.y + 0.5) * size];
-  const rowOf = (i) => starts.findLastIndex((s) => s <= i);
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
       <svg className="absolute inset-0 h-full w-full overflow-visible">
@@ -217,7 +214,7 @@ const Trail = ({ cells, size, width, target, onStep, drips, starts, turns }) => 
             from={from}
             to={turns[i]}
             visible={step >= from}
-            stroke={paintOf(i)}
+            stroke={PAINT}
             d={`M${centre(cells[from])}L${centre(cells[turns[i]])}`}
             strokeWidth={band}
           />
@@ -226,7 +223,7 @@ const Trail = ({ cells, size, width, target, onStep, drips, starts, turns }) => 
           <g key={i} transform={`translate(${(cells[i].x + 0.5) * size} ${(cells[i].y + 0.5) * size + band / 2 - 1})`}>
             <path
               d={lobe(size, size * (0.22 + noise(i * 5) * 0.75))}
-              fill={paintOf(rowOf(i))}
+              fill={PAINT}
               className={`origin-top ${POP}`}
               style={{ transform: `scaleY(${i < step ? 1 : 0})` }}
             />
@@ -238,19 +235,14 @@ const Trail = ({ cells, size, width, target, onStep, drips, starts, turns }) => 
           const [cx, cy] = centre(corner);
           const inward = i % 2 ? -1 : 1;
           return (
-            <g key={turn} fill={paintOf(i)}>
-              <Run id={`paint-run-${i}`} y={y} top={corner.y} length={cells[next ?? last].y - corner.y} size={size} color={paintOf(i)} x={cx} foot={!next} />
+            <g key={turn} fill={PAINT}>
+              <Run id={`paint-run-${i}`} y={y} top={corner.y} length={cells[next ?? last].y - corner.y} size={size} color={PAINT} x={cx} foot={!next} />
               <g transform={`translate(${cx} ${cy}) scale(${size * inward} ${size})`}>
                 <path d={SHOULDER} className={POP} style={{ transform: `scale(${step > turn ? 1 : 0})` }} />
               </g>
               {next && (
                 <g transform={`translate(${centre(cells[next])}) scale(${-size * inward} ${size})`}>
-                  <g className={POP} style={{ transform: `scale(${step > next ? 1 : 0})` }}>
-                    <path d={POOL} />
-                    <circle cx="1.34" cy="-0.14" r="0.055" />
-                    <circle cx="1.03" cy="0.2" r="0.07" />
-                    <circle cx="1.2" cy="0.1" r="0.035" />
-                  </g>
+                  <path d={POOL} className={POP} style={{ transform: `scale(${step > next ? 1 : 0})` }} />
                 </g>
               )}
             </g>
@@ -283,7 +275,7 @@ const Trail = ({ cells, size, width, target, onStep, drips, starts, turns }) => 
         label ? (
           <span
             key={i}
-            className="absolute flex items-center justify-center font-modak text-[#FFFDF8] transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+            className="absolute flex items-center justify-center font-modak text-[#E5301E] [-webkit-text-stroke:4px_#FFFDF8] [paint-order:stroke_fill] transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
             style={{ transform: `scale(${i <= step ? 1 : 0})`, left: cx * size, top: cy * size, width: size, height: size, fontSize: size * 0.42 }}
           >
             {label}
@@ -326,7 +318,7 @@ const WideBoard = ({ width }) => {
               style={{ left: flip ? size : 0, top: (i * ROW_H + 1) * size, width: (cols - 1) * size, height: (ROW_H - 1) * size, paddingTop: size * 0.5 }}
             >
               <motion.div initial={false} animate={landed ? 'in' : 'out'} className="w-full">
-                <Phase item={item} index={i} color={paintOf(i)} />
+                <Phase item={item} index={i} color={PAINT} />
               </motion.div>
             </li>
           );
@@ -362,7 +354,7 @@ const NarrowBoard = ({ width }) => {
         {EXPERIENCES.map((item, i) => (
           <li key={item.org} className="pb-8" style={{ paddingTop: size * 2, [i % 2 ? 'paddingLeft' : 'paddingRight']: size * 1.2 }}>
             <motion.div initial="out" whileInView="in" viewport={{ once: true, amount: 0.2 }}>
-              <Phase item={item} index={i} color={paintOf(i)} stacked />
+              <Phase item={item} index={i} color={PAINT} stacked />
             </motion.div>
           </li>
         ))}

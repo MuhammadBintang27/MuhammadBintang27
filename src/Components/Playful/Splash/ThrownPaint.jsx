@@ -55,15 +55,15 @@ export const tongues = (w, deep, seed) => {
   return `${d}V0Z`;
 };
 
-const FLIGHT = 0.42;
+const FLIGHT = 0.36;
 // Thrown from off screen `from` to x, y (in % of the screen); size in vmax, at in s
 const THROWS = [
-  { from: [-25, 85], x: 29, y: 45, size: 60, color: RED, at: 0.2 },
-  { from: [125, 5], x: 73, y: 54, size: 66, color: GOLD, at: 0.8 },
-  { from: [20, 135], x: 54, y: 27, size: 50, color: RED, at: 1.4 },
+  { from: [-25, 85], x: 29, y: 45, size: 60, color: RED, at: 0.1 },
+  { from: [125, 5], x: 73, y: 54, size: 66, color: GOLD, at: 0.55 },
+  { from: [20, 135], x: 54, y: 27, size: 50, color: RED, at: 0.92 },
 ];
 // Then gold is poured over all of it, a darker coat running just ahead
-const POUR = { at: 2.1, for: 0.8 };
+const POUR = { at: 1.45, for: 0.7 };
 export const COVERED = (POUR.at + POUR.for) * 1000; // ms until the page is all paint
 
 // Plain CSS keyframes on transform only, so the compositor runs them all.

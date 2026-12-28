@@ -1,131 +1,101 @@
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef } from 'react';
+import { usePresence, useReducedMotion } from 'framer-motion';
+import heroImage from '../../assets/images/hero/malam.webp';
+import StarMark from './StarMark';
+import { LID, STAR_HALO } from './ScrollRevealSection/starDive';
 
-const NAME = "BINTANG";
+const NIGHT = '5,6,10';
+// Dark everywhere except the pool of light under the desk lamp.
+const LAMPLIGHT = `radial-gradient(ellipse 34% 46% at 68% 66%, rgba(${NIGHT},0) 0%, rgba(${NIGHT},0.25) 35%, rgba(${NIGHT},0.8) 75%, rgba(${NIGHT},0.93) 100%)`;
 
+const LAMP_ON = 3000; // ms, from the first glow to the hero standing free
+const SOFT = 'cubic-bezier(0.45, 0, 0.55, 1)';
+
+// Plays on the compositor, so the page mounting underneath cannot make it stutter.
+const fade = (el, steps, duration = LAMP_ON) =>
+  el.animate(
+    steps.map(([opacity, offset]) => ({ opacity, offset, easing: SOFT })),
+    { duration, fill: 'forwards' },
+  );
+
+// The hero's own room with the light off. The star on the laptop pulses like a
+// standby light while the page loads, then the desk lamp warms up, its light
+// fills the room and the hero's lettering fades in over it.
 const InitialLoader = () => {
-  const [progress, setProgress] = useState(1);
+  const [present, remove] = usePresence();
+  const still = useReducedMotion();
+  const rootRef = useRef(null);
+  const offRef = useRef(null); // lamp off: covers everything
+  const gloomRef = useRef(null); // lamp on, but only its own corner is lit
+  const litStarRef = useRef(null);
 
   useEffect(() => {
-    // Time-based rAF counter: at most one update per display frame, and the
-    // value is derived from elapsed time — if a frame is dropped while the
-    // browser is busy, the number catches up smoothly instead of stuttering.
-    const duration = 1200;
-    const start = performance.now();
-    let rafId;
-
-    const tick = (now) => {
-      const t = Math.min((now - start) / duration, 1);
-      const eased = 1 - (1 - t) * (1 - t); // ease-out: decelerates near 100
-      setProgress(Math.max(1, Math.round(eased * 100)));
-      if (t < 1) {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    const dusk = fade(offRef.current, [[1, 0], [0.9, 1]], 900);
+    return () => dusk.cancel();
   }, []);
 
-  const displayProgress = progress.toString().padStart(2, "0");
+  useEffect(() => {
+    if (present) return undefined;
+
+    const title = document.querySelector('[data-hero-stage] h1');
+    // Links like /calm#projects skip the hero, so the lamp has nothing to light.
+    if (still || !title || window.location.hash) {
+      const out = fade(rootRef.current, [[1, 0], [0, 1]], 450);
+      out.onfinish = remove;
+      return () => out.cancel();
+    }
+
+    // Every fade starts before the last one ends, so the light never stops moving.
+    const runs = [
+      fade(offRef.current, [[0.9, 0], [0.62, 0.11], [0.78, 0.21], [0, 0.52], [0, 1]]),
+      fade(gloomRef.current, [[1, 0], [1, 0.3], [0, 0.82], [0, 1]]),
+      fade(litStarRef.current, [[0, 0], [0, 0.3], [1, 0.62], [1, 1]]),
+      fade(rootRef.current, [[1, 0], [1, 0.62], [0, 1]]),
+    ];
+    title.animate([{ transform: 'translateY(26px)' }, { transform: 'none' }], {
+      delay: LAMP_ON * 0.62,
+      duration: 1500,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      fill: 'backwards',
+    });
+    runs[3].onfinish = remove;
+    return () => runs.forEach((run) => run.cancel());
+  }, [present, remove, still]);
 
   return (
-    <motion.div
-      className="fixed inset-0 z-[9999] flex flex-col justify-between overflow-hidden bg-[#0f1014] px-6 py-6 sm:px-10 sm:py-8"
-      style={{ willChange: "transform" }}
-      exit={{ y: "-100%" }}
-      transition={{ duration: 0.85, ease: [0.83, 0, 0.17, 1] }}
+    <div
+      ref={rootRef}
+      className="fixed inset-0 z-[9999] overflow-hidden bg-[#05060a]"
+      role="status"
+      aria-label="Loading"
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_60%,rgba(56,189,248,0.10),transparent_55%)]" />
+      {/* Framed exactly like the hero: cropped on phones, stretched from md up */}
+      <div className="absolute left-1/2 top-[50vh] h-[max(100vh,56.28vw)] w-[max(100vw,177.68vh)] -translate-x-1/2 -translate-y-1/2 md:left-0 md:top-0 md:h-screen md:w-full md:translate-x-0 md:translate-y-0">
+        <div
+          className="absolute inset-0"
+          style={{ backgroundImage: `url(${heroImage})`, backgroundSize: '100% 100%' }}
+        />
+        <div ref={gloomRef} className="absolute inset-0" style={{ background: LAMPLIGHT }} />
+        <div ref={offRef} className="absolute inset-0 bg-[#05060a]" />
 
-      {/* Top row — mono labels, echoes the hero frame */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, delay: 0.15 }}
-        className="relative flex items-center justify-between text-[0.62rem] font-bold uppercase tracking-[0.28em] text-cyan-100/55 sm:text-[0.68rem]"
-        style={{ fontFamily: "'DM Mono','Courier New',monospace" }}
-      >
-        <span>Muhammad Bintang</span>
-        <span>Portfolio</span>
-      </motion.div>
-
-      {/* Center — name reveal, letter by letter */}
-      <motion.div
-        className="relative flex flex-col items-center"
-        exit={{ y: -90, opacity: 0 }}
-        transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
-      >
-        <h1
-          aria-label={NAME}
-          className="flex items-baseline justify-center overflow-hidden whitespace-nowrap text-[#e8e0c2]"
-          style={{
-            fontFamily:
-              "'Barlow Condensed','Roboto Condensed','Arial Narrow','Bahnschrift',sans-serif",
-            fontSize: "clamp(3.6rem, 13vw, 10.5rem)",
-            fontWeight: 900,
-            lineHeight: 0.92,
-            letterSpacing: "-0.01em",
-          }}
+        <div
+          className="absolute aspect-square -translate-x-1/2 -translate-y-1/2"
+          style={{ left: `${LID.x * 100}%`, top: `${LID.y * 100}%`, height: `${LID.star * 200}%` }}
         >
-          {NAME.split("").map((char, i) => (
-            <span key={i} className="inline-block overflow-hidden">
-              <motion.span
-                className="inline-block"
-                initial={{ y: "112%" }}
-                animate={{ y: 0 }}
-                transition={{
-                  duration: 0.72,
-                  delay: 0.12 + i * 0.055,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-              >
-                {char}
-              </motion.span>
-            </span>
-          ))}
-        </h1>
-
-        {/* Progress line under the name — driven directly by the rAF counter,
-            no tween retargeting on every update */}
-        <div className="mt-5 h-px w-[min(72vw,520px)] overflow-hidden bg-white/12">
-          <div
-            className="h-full origin-left bg-gradient-to-r from-cyan-300/80 via-[#e8e0c2] to-amber-300"
-            style={{ transform: `scaleX(${progress / 100})` }}
-          />
+          <div className="absolute inset-0 opacity-50">
+            <div className="absolute inset-0 animate-pulse">
+              <StarMark />
+            </div>
+          </div>
+          <div ref={litStarRef} className="absolute inset-0 opacity-0">
+            <div className="absolute -inset-[150%]" style={{ background: STAR_HALO }} />
+            <div className="absolute inset-0">
+              <StarMark />
+            </div>
+          </div>
         </div>
-      </motion.div>
-
-      {/* Bottom row — status + big counter */}
-      <div className="relative flex items-end justify-between">
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className="pb-2 text-[0.62rem] font-bold uppercase tracking-[0.38em] text-yellow-300/75 sm:text-[0.7rem]"
-          style={{ fontFamily: "'DM Mono','Courier New',monospace" }}
-        >
-          Loading experience
-        </motion.p>
-
-        <motion.p
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="text-right leading-none text-[#e8e0c2]/85"
-          style={{
-            fontFamily:
-              "'Barlow Condensed','Roboto Condensed','Arial Narrow',sans-serif",
-            fontSize: "clamp(3rem, 9vw, 6.5rem)",
-            fontWeight: 900,
-            fontVariantNumeric: "tabular-nums",
-          }}
-        >
-          {displayProgress}
-          <span className="align-top text-[0.32em] text-cyan-100/60">%</span>
-        </motion.p>
       </div>
-    </motion.div>
+    </div>
   );
 };
 

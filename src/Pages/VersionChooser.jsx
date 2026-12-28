@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import calmHeroImg from '../assets/images/hero/imagepertama.webp';
+import calmHeroImg from '../assets/images/hero/malam.webp';
 import { VERSION_ROUTES, readVersion, rememberVersion } from '../data/versionConfig';
 
 const CONDENSED = "'Barlow Condensed','Roboto Condensed','Arial Narrow',sans-serif";
@@ -56,9 +56,9 @@ const CalmPreview = () => (
         <span>Inspire</span>
       </div>
 
-      {/* Hola + oversized BINTANG wordmark, dropped below the face so the
-          letters sit across the body instead of covering it */}
-      <div className="absolute inset-x-0 top-[31%] flex flex-col items-center text-center">
+      {/* Hola + oversized BINTANG wordmark, on the empty wall above the
+          head so it never covers the face */}
+      <div className="absolute inset-x-0 top-[13%] flex flex-col items-center text-center">
         <p className="text-[6px] font-semibold tracking-[0.14em] text-[#e8e0c2]/85" style={{ fontFamily: "'DM Mono',monospace" }}>
           Hola, I&apos;m
         </p>

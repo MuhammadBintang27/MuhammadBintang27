@@ -6,6 +6,7 @@ import MobileHero from "../../Components/Professional/ScrollRevealSection/Mobile
 import ExperienceSection from "../../Components/Professional/Experience/ExperienceSection";
 import AchievementsSection from "../../Components/Professional/Achievements/AchievementsSection";
 import ProjectsSection from "../../Components/Professional/Projects/ProjectsSection";
+import { homeHold, zoomOutLength } from "../../Components/Professional/ScrollRevealSection/starDive";
 import Home from "./Home";
 import LazyMount from "../../Components/Elements/LazyMount";
 
@@ -22,19 +23,28 @@ const MainLayout = () => {
     return () => desktopQuery.removeEventListener("change", onChange);
   }, []);
 
+  const opening = homeHold(isDesktop);
+  const hold = opening + zoomOutLength(isDesktop);
+
   return (
     <LayoutWeb>
       <main>
 
         {/* Mount only the hero that fits, so the hidden one's scroll-scrubbed
             timeline doesn't run on every scroll. */}
-        <section className="relative">
+        <section className="pointer-events-none relative z-10">
           {isDesktop ? <HeroSection /> : <MobileHero />}
         </section>
 
-        <section className="relative -mt-px">
-          <Home />
-        </section>
+        {/* Home waits behind the last screen of the hero, held still by `sticky`
+            while the star opens and the camera backs off, then scrolls on as usual. */}
+        <div className="relative" style={{ marginTop: `-${100 + opening}vh` }}>
+          <div id="home" className="absolute" style={{ top: `calc(${hold}vh + 1px)` }} />
+          <div className="sticky top-0 z-[1]">
+            <Home hold={hold} />
+          </div>
+          <div style={{ height: `${hold}vh` }} />
+        </div>
 
         <section className="relative -mt-px">
           <ExperienceSection />

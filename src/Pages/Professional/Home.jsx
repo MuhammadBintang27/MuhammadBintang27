@@ -1,217 +1,220 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { FiFileText } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
-import { TypeAnimation } from 'react-type-animation';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import AnimatedProfileImage from '../../Components/Professional/Profile/AnimatedProfileImage';
+import MacBookDeck from '../../Components/Professional/Profile/MacBookDeck';
 import { PROFILE } from '../../data/profileData';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const profileImage = PROFILE.profileImage;
-const [roleOne, roleTwo, roleThree] = PROFILE.roles;
+const CONDENSED = "'Barlow Condensed','Roboto Condensed','Arial Narrow',sans-serif";
+const MONO = "'DM Mono','Courier New',monospace";
+const [headline, ...otherRoles] = PROFILE.roles;
 
-const Home = () => {
+// One line of the open file, with its number in the gutter.
+const Line = ({ n, className = '', children }) => (
+  <div className={`grid-cols-[5cqw_1fr] lg:grid-cols-[4cqw_1fr] ${className || 'grid'}`}>
+    <span
+      aria-hidden="true"
+      className="select-none pt-[0.4cqw] text-[2.4cqw] text-[#e8e0c2]/30 lg:text-[1.3cqw]"
+      style={{ fontFamily: MONO }}
+    >
+      {n}
+    </span>
+    <div className="min-w-0">{children}</div>
+  </div>
+);
+
+const Education = () => (
+  <div className="mt-3 flex items-center gap-3 lg:mt-[1cqw] lg:gap-[1.1cqw]">
+    <img src={PROFILE.education.logo} alt="" className="h-11 w-auto shrink-0 lg:h-[4.6cqw]" />
+    <p className="text-[0.9rem] leading-relaxed text-[#e8e0c2]/65 lg:text-[1.5cqw] lg:leading-snug">
+      {PROFILE.education.degree}
+      <br />
+      {PROFILE.education.detail}
+    </p>
+  </div>
+);
+
+const Actions = ({ onOpenCv }) => (
+  <div className="flex flex-wrap items-center gap-x-7 gap-y-3 text-sm font-bold lg:gap-x-[2.6cqw] lg:pt-[0.6cqw] lg:text-[1.75cqw]">
+    <button
+      type="button"
+      onClick={onOpenCv}
+      className="inline-flex items-center gap-2 rounded-lg bg-[#e8e0c2] px-6 py-3 text-[#0f1014] transition-colors duration-300 hover:bg-[#d9ae5f] lg:rounded-[0.9cqw] lg:px-[2.6cqw] lg:py-[1.3cqw]"
+    >
+      <FiFileText strokeWidth={2.5} />
+      View CV
+    </button>
+    <a
+      href="#contact"
+      className="py-3 text-[#e8e0c2]/75 underline decoration-[#d9ae5f]/60 underline-offset-[6px] transition-colors duration-300 hover:text-[#e8e0c2]"
+    >
+      Find Me
+    </a>
+  </div>
+);
+
+// The hero looks at the back of the laptop and the camera flies through its lid,
+// so here we sit in front of it: its screen with the profile open, keyboard below.
+// It is always a true-to-shape MacBook, with everything on it in cqw (1% of its
+// width). Below lg its screen is too small to read from, so it keeps the photo and
+// the headline and the rest of the profile stands underneath.
+// `hold` is how long (in vh) the section stays put while the star opens onto the
+// screen and the camera backs off until the whole laptop is in view.
+// The camera starts close on the headline, in the middle of the view.
+const cameraMove = (laptop) =>
+  window.matchMedia('(min-width: 1024px)').matches
+    ? { near: 2.6, far: 0.75, from: { xPercent: -16, yPercent: 45 } }
+    : {
+        near: 6,
+        far: 1,
+        from: { xPercent: -90, yPercent: 60, y: () => window.innerHeight / 2 - laptop.offsetTop - laptop.offsetHeight / 2 },
+      };
+// Shrinking by the same factor per step is what reads as an even camera move.
+const evenZoomOut = (near, far) => (p) => {
+  const eased = (1 - Math.cos(Math.PI * p)) / 2;
+  return (near - near * (far / near) ** eased) / (near - far);
+};
+
+const Home = ({ hold }) => {
   const [cvOpen, setCvOpen] = useState(false);
   const sectionRef = useRef(null);
-  const leftColumnRef = useRef(null);
-  const rightColumnRef = useRef(null);
-  const parallaxRef = useRef(null);
-  const ctaRef = useRef(null);
-  const badgeRef = useRef(null);
-  const titleRef = useRef(null);
-  const descRef = useRef(null);
-  const eduRef = useRef(null);
+  const laptopRef = useRef(null);
+  const textRef = useRef(null);
+  const belowRef = useRef(null);
 
   useLayoutEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    const held = (share) => (window.innerHeight * hold * share) / 100;
+    const { near, far, from } = cameraMove(laptopRef.current);
     const ctx = gsap.context(() => {
-      const staggerItems = [
-        badgeRef.current, titleRef.current, descRef.current,
-        eduRef.current, ctaRef.current,
-      ];
-
-      gsap.set([leftColumnRef.current, rightColumnRef.current, ...staggerItems], {
-        autoAlpha: 0,
-      });
-
-      // Reveal fires earlier and moves faster so the section is already alive
-      // by the time it fills the viewport, instead of arriving late.
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 88%',
-          toggleActions: 'play none none reverse',
-        },
-        defaults: { ease: 'power3.out' },
-      });
-
-      tl.fromTo(
-        leftColumnRef.current,
-        { x: -56, autoAlpha: 0 },
-        { x: 0, autoAlpha: 1, duration: 0.85 },
-      )
-        .fromTo(
-          rightColumnRef.current,
-          { x: 56, scale: 0.96, autoAlpha: 0 },
-          { x: 0, scale: 1, autoAlpha: 1, duration: 0.85 },
-          '<',
-        )
-        .fromTo(
-          staggerItems,
-          { y: 26, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 0.65, stagger: 0.09 },
-          '-=0.6',
-        );
-
-      // Gentle scroll parallax on the portrait for a sense of depth.
-      gsap.fromTo(
-        parallaxRef.current,
-        { yPercent: 7 },
-        {
-          yPercent: -7,
-          ease: 'none',
+      gsap
+        .timeline({
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: 'top bottom',
-            end: 'bottom top',
+            start: 'top top',
+            end: () => `+=${held(1)}`,
             scrub: true,
+            invalidateOnRefresh: true,
           },
-        },
-      );
+        })
+        .fromTo(
+          laptopRef.current,
+          { scale: near, ...from },
+          { scale: far, xPercent: 0, yPercent: 0, y: 0, duration: 0.92, ease: evenZoomOut(near, far) },
+        )
+        .to({}, { duration: 0.08 }); // a beat with the whole laptop in view
+
+      const reveal = (lines, share) =>
+        gsap.from(lines, {
+          y: 14,
+          autoAlpha: 0,
+          duration: 0.9,
+          stagger: 0.09,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: () => `top top-=${held(share)}`,
+            toggleActions: 'play none none reverse',
+          },
+        });
+      reveal(textRef.current.children, 0.16);
+      reveal(belowRef.current.children, 0.72); // once the laptop has backed off it
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [hold]);
 
   return (
     <section
       ref={sectionRef}
-      id="home"
-      className="relative min-h-screen overflow-hidden bg-[linear-gradient(180deg,#0f1014_0%,#12141b_44%,#101117_100%)]"
+      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[linear-gradient(180deg,#0f1014_0%,#101117_100%)] py-16 lg:h-screen lg:py-0"
     >
-      <style>{`
-        @keyframes homeGlowDrift {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          50% { transform: translate(40px, -28px) scale(1.12); }
-        }
-        @keyframes eduShine {
-          0%, 55%, 100% { transform: translateX(-130%) skewX(-18deg); }
-          25%, 35% { transform: translateX(230%) skewX(-18deg); }
-        }
-      `}</style>
+      {/* Lamplight around the laptop, from the same side as in the hero */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_80%_at_80%_60%,rgba(217,160,80,0.26),transparent_75%)]" />
 
-      {/* Ambient glow */}
       <div
-        className="pointer-events-none absolute -right-20 bottom-1/4 h-96 w-96 rounded-full bg-amber-300/[0.06] blur-3xl"
-        style={{ animation: 'homeGlowDrift 18s ease-in-out infinite reverse' }}
-      />
-
-      {/* Top divider indicator */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
-        <div className="mx-4 border-t border-cyan-100/20 sm:mx-8" />
-        <div className="mx-4 mt-3 flex items-center justify-center sm:mx-8">
-          <div className="h-px w-[43%] bg-cyan-100/18" />
-          <motion.div
-            className="mx-4 flex flex-col items-center"
-            animate={{ y: [0, 3, 0], opacity: [0.6, 1, 0.6] }}
-            transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            <span className="h-3 w-px bg-cyan-100/40" />
-            <span className="h-1.5 w-1.5 rotate-45 border-b border-r border-cyan-100/65" />
-            <span className="mt-0.5 h-1.5 w-1.5 rotate-45 border-b border-r border-cyan-100/40" />
-          </motion.div>
-          <div className="h-px w-[43%] bg-cyan-100/18" />
-        </div>
-      </div>
-
-      <div className="relative z-10 flex min-h-screen items-center justify-center px-4 pt-8 sm:px-8 sm:pt-12">
-        <div className="mx-auto w-full max-w-6xl">
-          <div className="flex flex-col items-center justify-between gap-10 md:flex-row lg:gap-16">
-
-            {/* Left — text */}
-            <div ref={leftColumnRef} className="w-full text-center md:w-1/2 md:text-left">
-
-              <p
-                ref={badgeRef}
-                className="mb-3 flex items-center justify-center gap-3 text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-cyan-100/62 md:justify-start"
+        ref={laptopRef}
+        className="relative z-10 w-[min(88vw,36rem)] shrink-0 [container-type:inline-size] lg:w-[min(142vh,94vw)] motion-reduce:lg:scale-75"
+      >
+        {/* Lid: thin bezel, notch, 16:10 screen */}
+        <div className="flex aspect-[16/10.4] flex-col rounded-t-[2.4cqw] border border-b-0 border-[#8f8f94]/70 bg-[#050506] p-[1cqw]">
+          <div className="relative flex flex-1 flex-col overflow-hidden rounded-t-[1.5cqw] bg-[#14151b]">
+            <span
+              aria-hidden="true"
+              className="absolute left-1/2 top-0 h-[2.4cqw] w-[13cqw] -translate-x-1/2 rounded-b-[0.9cqw] bg-[#050506]"
+            />
+            <div className="flex bg-[#0e0f14] text-[2.6cqw] lg:text-[1.4cqw]" style={{ fontFamily: MONO }}>
+              <span className="border-t-2 border-[#d9ae5f] bg-[#14151b] px-[2cqw] py-[1cqw] text-[#e8e0c2]">profile.md</span>
+              <button
+                type="button"
+                onClick={() => setCvOpen(true)}
+                className="border-t-2 border-transparent px-[2cqw] py-[1cqw] text-[#e8e0c2]/60 transition-colors duration-300 hover:text-[#e8e0c2]"
               >
-                <span className="h-px w-8 bg-gradient-to-r from-cyan-300/70 to-transparent" />
-                Inside My Build
-              </p>
+                CV.pdf
+              </button>
+            </div>
 
-              <div ref={titleRef}>
-                <TypeAnimation
-                  sequence={[
-                    roleOne, 2400,
-                    roleTwo, 2400,
-                    roleThree, 2000,
-                  ]}
-                  wrapper="h1"
-                  speed={50}
-                  className="mb-6 text-[clamp(2.4rem,6vw,4.8rem)] font-black uppercase leading-[0.94] tracking-[-0.02em] text-[#e8e0c2]"
-                  repeat={Infinity}
+            <div className="flex flex-1">
+              <div className="flex w-[33cqw] shrink-0 flex-col justify-center gap-[1.8cqw] border-r border-[#e8e0c2]/10 p-[2cqw] lg:w-[27cqw]">
+                <img
+                  src={PROFILE.profileImage}
+                  alt={PROFILE.name}
+                  className="aspect-[800/840] w-full rounded-[1cqw] bg-[linear-gradient(200deg,#5a4526,#1d1b1f_75%)] object-cover object-top px-[0.6cqw] pt-[1.2cqw]"
                 />
-              </div>
-
-              <p
-                ref={descRef}
-                className="mb-6 max-w-[56ch] text-[1rem] leading-relaxed text-white/62 md:text-[1.1rem]"
-              >
-                {PROFILE.bio}
-              </p>
-
-              {/* Education decoration */}
-              <div
-                ref={eduRef}
-                className="relative mb-8 inline-flex items-center gap-3 overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 backdrop-blur-sm transition-colors duration-300 hover:border-cyan-200/25"
-              >
-                <span
-                  className="pointer-events-none absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-white/[0.09] to-transparent"
-                  style={{ animation: 'eduShine 5.5s ease-in-out infinite' }}
-                />
-                <div className="rounded-full ">
-                  <img src={PROFILE.education.logo} alt="Education" className="h-6" />
-                </div>
-                <div className="text-left">
-                  <p className="text-[0.78rem] font-semibold leading-tight text-white/85">
-                    {PROFILE.education.degree}
-                  </p>
-                  <p className="mt-0.5 text-[0.68rem] leading-tight text-white/40">
-                    {PROFILE.education.detail}
-                  </p>
+                <div className="hidden lg:block">
+                  <p className="text-[1.9cqw] font-semibold leading-snug text-[#e8e0c2]">{PROFILE.name}</p>
+                  <Education />
                 </div>
               </div>
 
               <div
-                ref={ctaRef}
-                className="flex flex-wrap justify-center gap-3 md:justify-start"
+                ref={textRef}
+                className="flex flex-1 flex-col justify-center gap-[2cqw] pl-[2cqw] pr-[2cqw] lg:pr-[4cqw]"
               >
-                <button
-                  onClick={() => setCvOpen(true)}
-                  className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 px-7 py-2.5 text-sm font-bold text-[#0f1014] shadow-[0_0_18px_rgba(251,191,36,0.30)] transition-all duration-300 hover:scale-[1.04] hover:shadow-[0_0_28px_rgba(251,191,36,0.50)]"
-                >
-                  <FiFileText size={14} strokeWidth={2.5} />
-                  View CV
-                </button>
-                <a
-                  href="#contact"
-                  className="rounded-full border border-white/15 px-7 py-2.5 text-sm font-bold text-white/65 transition hover:border-white/30 hover:text-white"
-                >
-                  Find Me
-                </a>
+                <Line n={1}>
+                  <h2
+                    className="text-balance text-[10.5cqw] font-black uppercase leading-[0.88] text-[#e8e0c2] lg:text-[11cqw]"
+                    style={{ fontFamily: CONDENSED }}
+                  >
+                    <span aria-hidden="true" className="text-[#d9ae5f]"># </span>
+                    {headline}
+                  </h2>
+                </Line>
+                <Line n={2}>
+                  <p
+                    className="text-[4.4cqw] font-semibold leading-snug text-[#d9ae5f] lg:text-[2.9cqw]"
+                    style={{ fontFamily: CONDENSED }}
+                  >
+                    {otherRoles.join(', ')}
+                  </p>
+                </Line>
+                <Line n={3} className="hidden lg:grid">
+                  <p className="text-[1.9cqw] leading-normal text-[#e8e0c2]/75">{PROFILE.bio}</p>
+                </Line>
+                <Line n={4} className="hidden lg:grid">
+                  <Actions onOpenCv={() => setCvOpen(true)} />
+                </Line>
               </div>
             </div>
-
-            {/* Right — profile image (inner wrapper carries the scroll parallax) */}
-            <div ref={rightColumnRef} className="flex w-full justify-center md:w-1/2 md:justify-end">
-              <div ref={parallaxRef} className="w-full">
-                <AnimatedProfileImage profileImage={profileImage} />
-              </div>
-            </div>
-
           </div>
         </div>
+        {/* Hinge */}
+        <div aria-hidden="true" className="h-[0.7cqw] bg-[#030304]" />
+        <MacBookDeck />
+      </div>
+
+      {/* The rest of the profile, where the laptop's screen is too small for it */}
+      <div ref={belowRef} className="relative mt-10 w-[min(88vw,36rem)] space-y-5 lg:hidden">
+        <div>
+          <p className="text-[1.15rem] font-semibold leading-snug text-[#e8e0c2]">{PROFILE.name}</p>
+          <Education />
+        </div>
+        <p className="leading-relaxed text-[#e8e0c2]/75">{PROFILE.bio}</p>
+        <Actions onOpenCv={() => setCvOpen(true)} />
       </div>
 
       {/* CV Modal */}

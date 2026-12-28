@@ -1,69 +1,22 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import firstImageDefault from '../../../assets/images/hero/imagepertama.webp';
-import secondImageDefault from '../../../assets/images/hero/gelap.webp';
+import heroImage from '../../../assets/images/hero/malam.webp';
+import LidStar from './LidStar';
+import { createStarDive, diveLength } from './starDive';
 import { TITLE_GLYPHS } from './titleGlyphs';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const PANEL_COLUMNS = 7;
-const PANEL_ROWS = 1;
-
-const buildPanels = () => {
-  const panels = [];
-
-  for (let row = 0; row < PANEL_ROWS; row += 1) {
-    for (let col = 0; col < PANEL_COLUMNS; col += 1) {
-      panels.push({
-        id: `${row}-${col}`,
-        row,
-        col,
-      });
-    }
-  }
-
-  return panels;
-};
-
-const panelBackgroundStyle = (imageSrc, row, col) => {
-  const x = (col / Math.max(PANEL_COLUMNS - 1, 1)) * 100;
-  const y = (row / Math.max(PANEL_ROWS - 1, 1)) * 100;
-
-  return {
-    backgroundImage: `url(${imageSrc})`,
-    backgroundRepeat: 'no-repeat',
-    backgroundSize: `${PANEL_COLUMNS * 100}% ${PANEL_ROWS * 100}%`,
-    backgroundPosition: `${x}% ${y}%`,
-    clipPath: 'inset(100% 0% 0% 0%)',
-  };
-};
-
-const fullImageBackgroundStyle = (imageSrc) => ({
-  backgroundImage: `url(${imageSrc})`,
-  backgroundRepeat: 'no-repeat',
-  backgroundSize: '100% 100%',
-  backgroundPosition: 'center',
-});
-
-const HeroSection = ({
-  firstImage = firstImageDefault,
-  secondImage = secondImageDefault,
-}) => {
+const HeroSection = () => {
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
   const imageBaseRef = useRef(null);
-  const imageTopRef = useRef(null);
-  const imageSecondFullRef = useRef(null);
-  const vignetteRef = useRef(null);
-  const edgeShadowRef = useRef(null);
   const greetingRef = useRef(null);
   const titleRef = useRef(null);
   const leftOverlayRef = useRef(null);
   const rightOverlayRef = useRef(null);
-  const panelRefs = useRef([]);
-  const panelShadeRefs = useRef([]);
-  const panels = useMemo(buildPanels, []);
+  const starRef = useRef(null);
 
   useLayoutEffect(() => {
     if (!sectionRef.current || !stageRef.current) {
@@ -71,93 +24,29 @@ const HeroSection = ({
     }
 
     const context = gsap.context(() => {
-      panelRefs.current = panelRefs.current.filter(Boolean);
-      panelShadeRefs.current = panelShadeRefs.current.filter(Boolean);
-      const centerCol = (PANEL_COLUMNS - 1) / 2;
-      const getPanelDelay = (panel) => {
-        const col = Number(panel?.dataset?.col ?? 0);
-        return Math.abs(col - centerCol) * 0.1;
-      };
-
-      gsap.set(panelRefs.current, {
-        clipPath: 'inset(100% 0% 0% 0%)',
-        yPercent: 16,
-      });
-      gsap.set(panelShadeRefs.current, { opacity: 0.2 });
-
-      gsap.set(imageBaseRef.current, { scale: 1, opacity: 1 });
-      gsap.set(imageTopRef.current, { opacity: 1 });
-      gsap.set(imageSecondFullRef.current, { opacity: 0 });
-      gsap.set(vignetteRef.current, { opacity: 0.5 });
-      gsap.set(edgeShadowRef.current, { opacity: 0.5 });
-      gsap.set(greetingRef.current, { opacity: 1, y: 104 });
-      gsap.set(titleRef.current, {
-        opacity: 1,
-        scale: 1.20,
-        y: 136,
-        transformOrigin: 'center top',
-      });
-      gsap.set(leftOverlayRef.current, { opacity: 1, x: 0 });
-      gsap.set(rightOverlayRef.current, { opacity: 1, x: 0 });
-
-      const timeline = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top top',
-          end: '+=300%',
-          scrub: true,
-          pin: stageRef.current,
-          pinSpacing: false,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      timeline
-        .to(greetingRef.current, { opacity: 0, y: 92, duration: 0.12 }, 0.03)
-        .to(titleRef.current, { scale: 0.18, y: 8, duration: 0.32 }, 0.02)
-        .to(leftOverlayRef.current, { x: -120, opacity: 0 }, 0.16)
-        .to(rightOverlayRef.current, { x: 120, opacity: 0 }, 0.16)
-        .to(imageBaseRef.current, { scale: 1.02, opacity: 0.12 }, 0.08)
-        .to(
-          panelRefs.current,
-          {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            yPercent: 0,
-            ease: 'power2.out',
-            stagger: (index, panel) => getPanelDelay(panel),
-          },
-          0,
-        )
-        .to(
-          panelShadeRefs.current,
-          {
-            opacity: 0.78,
-            ease: 'power2.out',
-            stagger: (index, panelShade) => getPanelDelay(panelShade),
-          },
-          0.02,
-        )
-        .to(imageSecondFullRef.current, { opacity: 1, duration: 0.22 }, 0.68)
-        .to(imageTopRef.current, { opacity: 0, duration: 0.22 }, 0.68)
-        .to(vignetteRef.current, { opacity: 0.95 }, 0.45)
-        .to(edgeShadowRef.current, { opacity: 0.9 }, 0.45);
-
-      // Keep final frame visible a bit longer before releasing pin to TechStack.
-      timeline.to(imageSecondFullRef.current, { opacity: 1, duration: 0.24 }, 0.92);
+      createStarDive({
+        section: sectionRef.current,
+        stage: stageRef.current,
+        image: imageBaseRef.current,
+        star: starRef.current,
+      })
+        .to(greetingRef.current, { opacity: 0, y: -40, duration: 0.14 }, 0.03)
+        .to(titleRef.current, { opacity: 0, y: -90, duration: 0.24 }, 0.05)
+        .to(leftOverlayRef.current, { x: -120, opacity: 0, duration: 0.22 }, 0.05)
+        .to(rightOverlayRef.current, { x: 120, opacity: 0, duration: 0.22 }, 0.05);
     }, sectionRef);
 
     return () => context.revert();
   }, []);
 
   return (
-    <section ref={sectionRef} id="hero" className="relative h-[320vh] w-full overflow-x-clip">
+    <section ref={sectionRef} id="hero" className="relative w-full" style={{ height: `${100 + diveLength(true)}vh` }}>
       <div
         ref={stageRef}
-        className="relative h-screen min-h-[100svh] w-full overflow-hidden bg-techstack-theme"
+        data-hero-stage="stretch"
+        className="sticky top-0 h-screen min-h-[100svh] w-full overflow-hidden bg-techstack-theme"
       >
-        <div className="pointer-events-none absolute inset-2 z-40 border-2 border-cyan-100/55 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)] sm:inset-4">
+        <div data-hero-fade className="pointer-events-none absolute inset-2 z-40 border-2 border-cyan-100/55 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)] sm:inset-4">
           <div className="absolute -left-[2px] -top-[2px] h-8 w-8 border-l-2 border-t-2 border-cyan-100/95 sm:h-10 sm:w-10" />
           <div className="absolute -right-[2px] -top-[2px] h-8 w-8 border-r-2 border-t-2 border-cyan-100/95 sm:h-10 sm:w-10" />
           <div className="absolute -left-[2px] -bottom-[2px] h-8 w-8 border-b-2 border-l-2 border-cyan-100/95 sm:h-10 sm:w-10" />
@@ -183,19 +72,16 @@ const HeroSection = ({
           <div className="relative h-full w-full overflow-hidden border border-cyan-200/20 shadow-[0_36px_90px_rgba(2,6,23,0.62)]">
             <div
               ref={imageBaseRef}
-              className="absolute inset-0 z-0"
-              style={fullImageBackgroundStyle(firstImage)}
-            />
-
-            <div
-              ref={imageSecondFullRef}
-              className="absolute inset-0 z-[1]"
-              style={fullImageBackgroundStyle(secondImage)}
+              className="absolute inset-0 z-0 will-change-transform"
+              style={{
+                backgroundImage: `url(${heroImage})`,
+                backgroundSize: '100% 100%',
+              }}
             />
 
             <div
               ref={greetingRef}
-              className="pointer-events-none absolute left-1/2 top-[1.2%] z-30 -translate-x-1/2 select-none sm:top-[1.1%]"
+              className="pointer-events-none absolute left-1/2 top-[82px] z-30 -translate-x-1/2 select-none"
             >
               <p
                 className="text-[1.16rem] font-semibold tracking-[0.11em] text-[#e8e0c2]/88 sm:text-[1.34rem]"
@@ -209,7 +95,7 @@ const HeroSection = ({
 
             <div
               ref={titleRef}
-              className="pointer-events-none absolute left-1/2 top-[3%] z-30 -translate-x-1/2 select-none sm:top-[2%]"
+              className="pointer-events-none absolute left-1/2 top-[88px] z-30 -translate-x-1/2 select-none"
             >
               <h1
                 aria-label="BINTANG"
@@ -218,7 +104,8 @@ const HeroSection = ({
                   color: '#E8E0C2',
                   fontFamily:
                     "'Barlow Condensed','Roboto Condensed','Arial Narrow','Bahnschrift',sans-serif",
-                  fontSize: 'clamp(8rem, 18vw, 18.5rem)',
+                  // Height cap keeps the short middle letters above the face (~39% down the image).
+                  fontSize: 'clamp(8rem, min(21.6vw, 57svh - 132px), 22rem)',
                   fontWeight: 900,
                   lineHeight: 0.82,
                   letterSpacing: '-0.012em',
@@ -242,54 +129,15 @@ const HeroSection = ({
               </h1>
             </div>
 
-            <div ref={imageTopRef} className="absolute inset-0 z-10">
-              <div className="grid h-full w-full grid-cols-7 grid-rows-1">
-                {panels.map((panel, index) => (
-                  <div
-                    key={panel.id}
-                    ref={(element) => {
-                      panelRefs.current[index] = element;
-                    }}
-                    data-row={panel.row}
-                    data-col={panel.col}
-                    className="relative h-full w-full overflow-hidden border-l border-black/45 first:border-l-0"
-                    style={panelBackgroundStyle(secondImage, panel.row, panel.col)}
-                  >
-                    <div
-                      ref={(element) => {
-                        panelShadeRefs.current[index] = element;
-                      }}
-                      data-col={panel.col}
-                      className="pointer-events-none absolute inset-0 z-10"
-                      style={{
-                        borderTop: '1px solid rgba(0,0,0,0.9)',
-                        background:
-                          'linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.45) 26%, rgba(0,0,0,0) 62%)',
-                      }}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
+            <LidStar ref={starRef} />
 
+            {/* Edge vignette, plus a scrim so the tagline reads over the desk */}
             <div
-              ref={vignetteRef}
+              data-hero-fade
               className="pointer-events-none absolute inset-0 z-20"
               style={{
-                willChange: 'opacity',
                 background:
-                  'radial-gradient(ellipse at center, rgba(0,0,0,0) 36%, rgba(0,0,0,0.18) 52%, rgba(0,0,0,0.72) 76%, rgba(0,0,0,0.98) 100%), linear-gradient(to right, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.58) 11%, rgba(0,0,0,0) 24%, rgba(0,0,0,0) 76%, rgba(0,0,0,0.58) 89%, rgba(0,0,0,0.92) 100%)',
-                boxShadow: 'inset 0 0 220px rgba(0, 0, 0, 0.5)',
-              }}
-            />
-
-            <div
-              ref={edgeShadowRef}
-              className="pointer-events-none absolute inset-0 z-[21]"
-              style={{
-                willChange: 'opacity',
-                background:
-                  'linear-gradient(to right, rgba(0,0,0,0.98) 0%, rgba(0,0,0,0.66) 10%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 78%, rgba(0,0,0,0.66) 90%, rgba(0,0,0,0.98) 100%), linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.44) 12%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 76%, rgba(0,0,0,0.52) 90%, rgba(0,0,0,0.9) 100%)',
+                  'radial-gradient(ellipse 46% 50% at 0% 100%, rgba(8,9,13,0.92) 30%, rgba(8,9,13,0) 100%), radial-gradient(ellipse at center, rgba(0,0,0,0) 50%, rgba(0,0,0,0.5) 100%)',
               }}
             />
 

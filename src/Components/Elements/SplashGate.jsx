@@ -50,10 +50,11 @@ const SplashGate = ({ Loader, preload, children }) => {
   }, [preload]);
 
   useEffect(() => {
-    document.body.style.overflow = locked ? 'hidden' : 'auto';
+    // On <html>, not <body>: the page's own dialogs reset the body's as they mount
+    document.documentElement.style.overflow = locked ? 'hidden' : '';
 
     return () => {
-      document.body.style.overflow = 'auto';
+      document.documentElement.style.overflow = '';
     };
   }, [locked]);
 
@@ -70,7 +71,7 @@ const SplashGate = ({ Loader, preload, children }) => {
   return (
     <>
       {/* Lenis scrolls past overflow: hidden, so it has to be told as well */}
-      <div data-lenis-prevent="">
+      <div data-lenis-prevent="" className="touch-none">
         <AnimatePresence onExitComplete={() => setLocked(false)}>{showLoader && <Loader key="splash-loader" />}</AnimatePresence>
       </div>
       {showApp && children}

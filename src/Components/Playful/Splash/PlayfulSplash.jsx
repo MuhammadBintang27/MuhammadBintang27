@@ -217,6 +217,8 @@ const PlayfulSplash = () => {
   const leaving = !present && shown;
   useEffect(() => {
     if (!leaving) return undefined;
+    // A reload may have restored an old scroll position; the holes fit the top
+    if (!window.location.hash) window.scrollTo(0, 0);
     // The real hero looks exactly like the stand-in at this moment
     stage.current.style.visibility = 'hidden';
     window.dispatchEvent(new Event('splash-open'));

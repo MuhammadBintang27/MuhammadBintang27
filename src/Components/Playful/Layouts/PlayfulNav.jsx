@@ -133,7 +133,7 @@ const PlayfulNav = () => {
                       transition={{ duration: 0.2, ease: 'easeOut' }}
                       type="button"
                       onClick={() => handleNavClick(item.id)}
-                      className="group block py-1 text-left font-modak text-[clamp(2.2rem,7.5vw,5.2rem)] uppercase leading-[1.08] tracking-wide text-[#F5C63D]"
+                      className="group block py-1 text-left font-modak text-[clamp(2.2rem,min(7.5vw,10vh),5.2rem)] uppercase leading-[1.08] tracking-wide text-[#F5C63D]"
                       style={{ textShadow: '0 5px 0 #C9820F' }}
                     >
                       {item.label}

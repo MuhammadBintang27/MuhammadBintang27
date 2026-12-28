@@ -3,6 +3,7 @@ import LayoutWeb from "../../Components/Professional/Layouts/Layout";
 import Contact from "../../Components/Professional/Contact/Contact";
 import HeroSection from "../../Components/Professional/ScrollRevealSection/HeroSection";
 import MobileHero from "../../Components/Professional/ScrollRevealSection/MobileHero";
+import ExperienceSection from "../../Components/Professional/Experience/ExperienceSection";
 import AchievementsSection from "../../Components/Professional/Achievements/AchievementsSection";
 import ProjectsSection from "../../Components/Professional/Projects/ProjectsSection";
 import Home from "./Home";
@@ -33,6 +34,10 @@ const MainLayout = () => {
 
         <section className="relative -mt-px">
           <Home />
+        </section>
+
+        <section className="relative -mt-px">
+          <ExperienceSection />
         </section>
 
         <section className="relative -mt-px">

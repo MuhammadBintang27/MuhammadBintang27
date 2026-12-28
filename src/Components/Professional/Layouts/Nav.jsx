@@ -101,7 +101,7 @@ const Nav = () => {
                   >
                     <button
                       onClick={() => handleNavClick(item.id)}
-                      className="group block py-0.5 text-left text-[clamp(2.6rem,8.5vw,7rem)] font-black uppercase leading-[1.05] tracking-[-0.025em] text-[#e8e0c2]/55 transition-colors duration-100 hover:text-[#e8e0c2]"
+                      className="group block py-0.5 text-left text-[clamp(2.6rem,min(8.5vw,11vh),7rem)] font-black uppercase leading-[1.05] tracking-[-0.025em] text-[#e8e0c2]/55 transition-colors duration-100 hover:text-[#e8e0c2]"
                     >
                       {item.label}
                     </button>

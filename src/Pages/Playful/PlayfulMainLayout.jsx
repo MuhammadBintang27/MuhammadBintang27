@@ -3,6 +3,7 @@ import PlayfulLayout from '../../Components/Playful/Layouts/PlayfulLayout';
 import PlayfulMarquee from '../../Components/Playful/Layouts/PlayfulMarquee';
 import PlayfulHero from '../../Components/Playful/Hero/PlayfulHero';
 import PlayfulAbout from '../../Components/Playful/About/PlayfulAbout';
+import PlayfulExperience from '../../Components/Playful/Experience/PlayfulExperience';
 import PlayfulAchievements from '../../Components/Playful/Achievements/PlayfulAchievements';
 import PlayfulProjects from '../../Components/Playful/Projects/PlayfulProjects';
 import PlayfulContact from '../../Components/Playful/Contact/PlayfulContact';
@@ -22,6 +23,7 @@ const PlayfulMainLayout = () => (
       <PlayfulHero />
       <PlayfulMarquee />
       <PlayfulAbout />
+      <PlayfulExperience />
       <PlayfulAchievements />
       <PlayfulProjects />
 

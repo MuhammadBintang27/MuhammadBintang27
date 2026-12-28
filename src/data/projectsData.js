@@ -10,7 +10,7 @@ export const PROJECTS = [
   github: null,
   ctaLink: "",
   summary:
-    "Corepotek is a product of Paripurna Sentosa Digital, where I work as a Full-Stack Developer. It is a multi-tenant pharmacy management system consisting of a pharmacy web application and a separate admin console. The pharmacy app covers the full operational cycle: inventory and stock opname, purchase orders, goods receiving and supplier debt, consignment, a point-of-sale cashier with promotions and discounts, receivables, and profit-and-loss reporting. The admin console handles client registration, menu and role assignment, user management, and activity logs.",
+    "Corepotek is a product of Paripurna Sentosa Digital, where I worked as a Full-Stack Developer. It is a multi-tenant pharmacy management system consisting of a pharmacy web application and a separate admin console. The pharmacy app covers the full operational cycle: inventory and stock opname, purchase orders, goods receiving and supplier debt, consignment, a point-of-sale cashier with promotions and discounts, receivables, and profit-and-loss reporting. The admin console handles client registration, menu and role assignment, user management, and activity logs.",
   tags: ["Healthcare", "Web Development", "Business Management"],
 },
 {
@@ -26,6 +26,20 @@ export const PROJECTS = [
   summary:
     "PSD POS is a product of Paripurna Sentosa Digital, built for coffee shops and food courts. The cashier PC runs as a local server through a Tauri desktop app (Go backend + MariaDB), so the cashier, waiter tablets, and kitchen printers keep working when the internet goes down; once online, transactions sync to the cloud without duplicates. It covers a cashier with tables and takeaway, a live table map, order monitoring, shifts and cash advances, ingredient stock, multi-tenant food-court closing, and profit-and-loss reports. A print station sends receipts and kitchen tickets to 58mm thermal printers, and an Android app (Capacitor) lets waiters take orders at the table.",
   tags: ["Point of Sale", "Offline-First", "Desktop & Mobile"],
+},
+{
+  slug: "methalearn",
+  title: "MethaLearn",
+  description: "Learning Management System",
+  category: "Web App · EdTech",
+  year: "2026",
+  role: "Full-Stack Developer",
+  src: "/project/methalearn.webp",
+  github: null,
+  ctaLink: "https://methalearn.id/",
+  summary:
+    "MethaLearn is a learning management system I built as a freelance developer at Gutech. It teaches high school physics through disaster preparedness, with topics such as earthquakes and tsunami waves. Teachers create classes and arrange materials, digital worksheets, pre-tests and post-tests, attitude surveys, and assignments into one learning path, then follow each class through reports that can be exported to Excel. Students join with a class code, complete each activity in order, and see their own progress and score analysis. The web app is built with Next.js, backed by a Go REST API with PostgreSQL and Redis.",
+  tags: ["EdTech", "Learning Management", "Web Development"],
 },
  {
   slug: "darahtanyoe",

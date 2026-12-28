@@ -7,7 +7,7 @@ const DEFAULT_ITEMS = [
   'Clean Interfaces',
 ];
 
-// Scrolling gold ticker used as a section divider (echoes the PlayfulLoader
+// Scrolling gold ticker used as a section divider (echoes the old splash
 // bottom bar). The item group is rendered twice so the CSS -50% translate
 // loops seamlessly. `reverse` flips the scroll direction; `drip` pours the
 // hand-poured "cat tumpah" edge off the bottom — same in-flow model as the

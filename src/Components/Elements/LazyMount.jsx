@@ -40,6 +40,11 @@ const LazyMount = ({ children, fallback = null, rootMargin = '600px', mountOnIdl
     let mountWhenIdle;
     if (mountOnIdle) {
       mountWhenIdle = () => {
+        // Heavy setup would make a splash that is still playing stutter
+        if (document.querySelector('[data-splash]')) {
+          timeoutId = window.setTimeout(mountWhenIdle, 400);
+          return;
+        }
         if (typeof window.requestIdleCallback === 'function') {
           idleId = window.requestIdleCallback(() => setShouldRender(true), { timeout: 6000 });
         } else {

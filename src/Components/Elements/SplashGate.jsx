@@ -10,6 +10,7 @@ import { AnimatePresence } from 'framer-motion';
 const SplashGate = ({ Loader, preload, children }) => {
   const [showApp, setShowApp] = useState(false);
   const [showLoader, setShowLoader] = useState(true);
+  const [locked, setLocked] = useState(true); // until the loader's exit has finished
   const { hash } = useLocation();
 
   useEffect(() => {
@@ -49,12 +50,12 @@ const SplashGate = ({ Loader, preload, children }) => {
   }, [preload]);
 
   useEffect(() => {
-    document.body.style.overflow = showLoader ? 'hidden' : 'auto';
+    document.body.style.overflow = locked ? 'hidden' : 'auto';
 
     return () => {
       document.body.style.overflow = 'auto';
     };
-  }, [showLoader]);
+  }, [locked]);
 
   // Links like /calm#projects (back buttons, nav from other pages) land on the
   // section once the splash lifts, instead of at the top.
@@ -68,7 +69,10 @@ const SplashGate = ({ Loader, preload, children }) => {
 
   return (
     <>
-      <AnimatePresence>{showLoader && <Loader key="splash-loader" />}</AnimatePresence>
+      {/* Lenis scrolls past overflow: hidden, so it has to be told as well */}
+      <div data-lenis-prevent="">
+        <AnimatePresence onExitComplete={() => setLocked(false)}>{showLoader && <Loader key="splash-loader" />}</AnimatePresence>
+      </div>
       {showApp && children}
     </>
   );

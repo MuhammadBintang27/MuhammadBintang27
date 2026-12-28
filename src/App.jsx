@@ -9,7 +9,7 @@ import LayoutWeb from "./Components/Professional/Layouts/Layout";
 import VersionChooser from "./Pages/VersionChooser";
 import MainLayout from "./Pages/Professional/MainLayout";
 import InitialLoader from "./Components/Professional/InitialLoader";
-import PlayfulLoader from "./Components/Playful/PlayfulLoader";
+import PlayfulSplash from "./Components/Playful/Splash/PlayfulSplash";
 import SplashGate from "./Components/Elements/SplashGate";
 import CinematicScrollProvider from "./Components/Elements/CinematicScrollProvider";
 
@@ -62,7 +62,7 @@ const App = () => (
         <Route
           path="/playful"
           element={
-            <SplashGate key="splash-playful" Loader={PlayfulLoader} preload={loadPlayfulMainLayout}>
+            <SplashGate key="splash-playful" Loader={PlayfulSplash} preload={loadPlayfulMainLayout}>
               <Suspense fallback={<div className="h-screen bg-[#F2E1C4]" />}>
                 <PlayfulMainLayout />
               </Suspense>

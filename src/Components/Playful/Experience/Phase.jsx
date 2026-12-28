@@ -2,42 +2,70 @@ import { Link } from 'react-router-dom';
 import { FiArrowUpRight } from 'react-icons/fi';
 import { motion } from 'framer-motion';
 import { PROJECTS } from '../../../data/projectsData';
-import PaintCan from './PaintCan';
 
-const text = {
-  out: { opacity: 0, y: 26 },
-  in: { opacity: 1, y: 0, transition: { duration: 0.45, delay: 0.15, ease: 'easeOut' } },
+const card = {
+  out: { opacity: 0, y: 40, rotate: 0 },
+  in: (side) => ({ opacity: 1, y: 0, rotate: side, transition: { type: 'spring', stiffness: 180, damping: 16 } }),
+};
+// Never hidden, so the logo shows even if the animation does not run.
+const logo = {
+  out: { scale: 0.7, rotate: 0 },
+  in: (side) => ({ scale: 1, rotate: side * 5, transition: { type: 'spring', stiffness: 260, damping: 11, delay: 0.15 } }),
 };
 
-// One job. Its parent plays the `out` / `in` variants. `stacked` is the phone layout: the can above the text.
-const Phase = ({ item, index, color, stacked }) => {
-  const flip = index % 2 === 1;
-  const mirror = flip && !stacked; // text runs from the right, beside the can
+const drip = {
+  out: { scaleY: 0.35 },
+  in: { scaleY: 1, transition: { duration: 1.1, delay: 0.25, ease: [0.3, 0, 0.2, 1] } },
+};
+// The head's melting edge: wide uneven lobes, like the marquee's
+const DRIPS =
+  'M0,0V26C28,26 28,38 58,38C92,38 92,9 126,9C156,9 156,27 186,27C216,27 216,11 246,11C282,11 282,48 316,48C350,48 350,14 378,14C390,14 390,20 400,20V0Z';
+
+// One job: a die-cut sticker card. A red head with a dripping edge carries the name,
+// and the logo plate sticks out over the outer top corner.
+const Phase = ({ item, index }) => {
+  const side = index % 2 ? 1 : -1;
   return (
-    <article className={`flex text-[#241A12] ${stacked ? 'flex-col' : `items-center gap-[3.5vw] ${flip ? 'flex-row-reverse text-right' : ''}`}`}>
-      <PaintCan
-        logo={item.logo}
-        name={item.org}
-        color={color}
-        tilt={flip ? 5 : -5}
-        className={`shrink-0 ${stacked ? `mb-5 w-44 sm:w-56 ${flip ? 'self-end' : ''}` : 'w-[24vw] max-w-[340px]'}`}
-      />
-      <motion.div variants={text} className="min-w-0 flex-1">
-        <p className="text-sm font-bold sm:text-base">
-          {item.period} · {item.location}
-        </p>
-        <h3
-          className={`mt-2 font-mouse uppercase leading-[0.92] text-[#E5301E] [-webkit-text-stroke:3px_#FFFDF8] [paint-order:stroke_fill] drop-shadow-[4px_5px_0_rgba(36,26,18,0.18)] ${
-            stacked ? 'text-[clamp(2.8rem,14vw,6rem)]' : 'text-[clamp(3.6rem,6.6vw,7rem)]'
-          }`}
-        >
-          {item.org}
-        </h3>
-        <p className="mt-2 text-lg font-extrabold text-[#8F1A12] sm:text-xl">{item.role}</p>
-        <p className={`mt-3 max-w-[58ch] font-medium leading-relaxed ${mirror ? 'ml-auto' : ''}`}>{item.summary}</p>
-        <p className="mt-3 text-sm font-bold">{item.tags.join(' · ')}</p>
+    <motion.article
+      initial="out"
+      whileInView="in"
+      viewport={{ once: true, amount: 0.3 }}
+      variants={card}
+      custom={side}
+      className="rounded-[2.25rem] bg-[#FFFDF8] p-2 text-[#241A12] shadow-[6px_9px_0_rgba(36,26,18,0.16)]"
+    >
+      <div className="flow-root rounded-t-[1.8rem] bg-[#E5301E] px-4 pb-2 sm:px-6">
+        <div className={`flex flex-wrap items-end justify-between gap-x-4 gap-y-3 ${index % 2 ? 'flex-row-reverse' : ''}`}>
+          <motion.div
+            variants={logo}
+            custom={side}
+            whileHover={{ rotate: 0, scale: 1.06 }}
+            className="-mt-12 rounded-3xl bg-[#FFFDF8] p-3 shadow-[4px_6px_0_rgba(36,26,18,0.22)] lg:p-4"
+          >
+            <img src={item.logo} alt="" className="h-20 w-32 object-contain lg:h-24 lg:w-36" />
+          </motion.div>
+          <p className="rounded-full bg-[#F0A716] px-3.5 py-1.5 text-xs font-bold sm:text-sm">
+            {item.period} · {item.location}
+          </p>
+        </div>
+        <h3 className="mt-4 font-mouse text-[clamp(2.5rem,12vw,5rem)] uppercase leading-[0.92] text-[#FFFDF8] lg:text-[clamp(3rem,4.4vw,5rem)]">{item.org}</h3>
+      </div>
+      {/* Mirrored on every other card, so neighbours do not drip alike */}
+      <svg aria-hidden="true" viewBox="0 0 400 48" preserveAspectRatio="none" className={`-mt-px block h-11 w-full overflow-visible ${index % 2 ? '-scale-x-100' : ''}`} fill="#E5301E">
+        <motion.path variants={drip} style={{ originY: 0 }} d={DRIPS} />
+      </svg>
+      <div className="px-4 pb-5 pt-1 sm:px-6">
+        <p className="text-lg font-extrabold text-[#8F1A12] sm:text-xl">{item.role}</p>
+        <p className="mt-2 max-w-[56ch] font-medium leading-relaxed">{item.summary}</p>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {item.tags.map((tag) => (
+            <li key={tag} className="rounded-full bg-[#F2E1C4] px-3 py-1 text-xs font-bold sm:text-sm">
+              {tag}
+            </li>
+          ))}
+        </ul>
         {item.projects.length > 0 && (
-          <div className={`mt-4 flex flex-wrap gap-3 ${mirror ? 'justify-end' : ''}`}>
+          <div className="mt-5 flex flex-wrap gap-3">
             {item.projects.map((slug) => (
               <Link
                 key={slug}
@@ -50,8 +78,8 @@ const Phase = ({ item, index, color, stacked }) => {
             ))}
           </div>
         )}
-      </motion.div>
-    </article>
+      </div>
+    </motion.article>
   );
 };
 

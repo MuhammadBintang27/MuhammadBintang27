@@ -38,7 +38,12 @@ const LazyMount = ({ children, fallback = null, rootMargin = '600px', mountOnIdl
     let idleId;
     let timeoutId;
     let mountWhenIdle;
+    let lastScroll = 0;
+    const onScroll = () => {
+      lastScroll = performance.now();
+    };
     if (mountOnIdle) {
+      window.addEventListener('scroll', onScroll, { passive: true });
       mountWhenIdle = () => {
         // Heavy setup would make a splash that is still playing stutter
         if (document.querySelector('[data-splash]')) {
@@ -48,7 +53,13 @@ const LazyMount = ({ children, fallback = null, rootMargin = '600px', mountOnIdl
         if (typeof window.requestIdleCallback === 'function') {
           idleId = window.requestIdleCallback(() => setShouldRender(true), { timeout: 6000 });
         } else {
-          timeoutId = window.setTimeout(() => setShouldRender(true), 2500);
+          // Safari has no requestIdleCallback: take the page standing still as idle,
+          // or the setup lands in the middle of the first scroll
+          const mountWhenStill = () => {
+            if (performance.now() - lastScroll > 700) setShouldRender(true);
+            else timeoutId = window.setTimeout(mountWhenStill, 300);
+          };
+          timeoutId = window.setTimeout(mountWhenStill, 300);
         }
       };
 
@@ -62,6 +73,7 @@ const LazyMount = ({ children, fallback = null, rootMargin = '600px', mountOnIdl
 
     return () => {
       observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
       if (mountWhenIdle) window.removeEventListener('load', mountWhenIdle);
       if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
         window.cancelIdleCallback(idleId);

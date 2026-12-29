@@ -90,7 +90,14 @@ const Home = ({ hold }) => {
 
     const held = (share) => (window.innerHeight * hold * share) / 100;
     const { near, far, from } = cameraMove(laptopRef.current);
+    const phone = far === 1;
+    // Six times enlarged, it is too much for a phone to paint behind the hero
+    // during the first scroll, so it stays out until the star opens onto it.
+    const showLaptop = (visible) => {
+      if (phone) laptopRef.current.style.visibility = visible ? '' : 'hidden';
+    };
     const ctx = gsap.context(() => {
+      showLaptop(false);
       gsap
         .timeline({
           scrollTrigger: {
@@ -99,6 +106,8 @@ const Home = ({ hold }) => {
             end: () => `+=${held(1)}`,
             scrub: true,
             invalidateOnRefresh: true,
+            onEnter: () => showLaptop(true),
+            onLeaveBack: () => showLaptop(false),
           },
         })
         .fromTo(
@@ -138,7 +147,7 @@ const Home = ({ hold }) => {
 
       <div
         ref={laptopRef}
-        className="relative z-10 w-[min(88vw,36rem)] shrink-0 [container-type:inline-size] lg:w-[min(142vh,94vw)] motion-reduce:lg:scale-75"
+        className="relative z-10 w-[min(88vw,36rem)] shrink-0 [container-type:inline-size] max-lg:will-change-transform lg:w-[min(142vh,94vw)] motion-reduce:lg:scale-75"
       >
         {/* Lid: thin bezel, notch, 16:10 screen */}
         <div className="flex aspect-[16/10.4] flex-col rounded-t-[2.4cqw] border border-b-0 border-[#8f8f94]/70 bg-[#050506] p-[1cqw]">

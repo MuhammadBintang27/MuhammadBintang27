@@ -65,6 +65,7 @@ const InitialLoader = () => {
   return (
     <div
       ref={rootRef}
+      data-splash
       className="fixed inset-0 z-[9999] overflow-hidden bg-[#05060a]"
       role="status"
       aria-label="Loading"

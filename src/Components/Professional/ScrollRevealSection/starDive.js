@@ -45,24 +45,43 @@ const lidStar = (w, h, cover) => {
 export const createStarDive = ({ section, stage, image, star, cover }) => {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = { zoom: 0, open: 0 };
-  const [halo, lit, shade] = star.children;
+  const [halo, body] = star.children;
+  const [lit, shade] = body.children;
+  let w;
+  let h;
+  let lid;
+  let big; // the star's radius once the lid fills the screen
+  let cut; // whether the star is already cut at that size
 
-  const placeStar = (x, y, r, turn, glow) => {
+  const measure = () => {
+    [w, h] = [stage.offsetWidth, stage.offsetHeight];
+    lid = lidStar(w, h, cover);
+    big = lid.r * LID_FILLS;
+    cut = false;
+  };
+
+  const cutStar = (r, turn) => {
+    lit.style.clipPath = `polygon(${starPoints(w / 2, h / 2, r, turn)})`;
+    shade.style.clipPath = `polygon(${starFacets(w / 2, h / 2, r, turn)})`;
+  };
+
+  // Cut once, mid-screen at its biggest, then only moved and scaled: a new
+  // clip-path every frame repaints the whole screen, which phones can't keep up with.
+  const placeStar = (x, y, r, glow) => {
+    if (!cut) cutStar(big, 0);
+    cut = true;
+    body.style.transform = `translate(${x - w / 2}px, ${y - h / 2}px) scale(${r / big})`;
     halo.style.transform = `translate(${x}px, ${y}px) scale(${(r * 4) / 100})`;
     halo.style.opacity = glow;
-    lit.style.clipPath = `polygon(${starPoints(x, y, r, turn)})`;
-    shade.style.clipPath = `polygon(${starFacets(x, y, r, turn)})`;
   };
 
   const render = () => {
-    const [w, h] = [stage.offsetWidth, stage.offsetHeight];
-    const lid = lidStar(w, h, cover);
     const { zoom, open } = state;
     stage.style.visibility = open > 0.999 ? 'hidden' : '';
 
     if (still) {
       stage.style.opacity = 1 - open;
-      placeStar(lid.x, lid.y, lid.r, 0, 1);
+      placeStar(lid.x, lid.y, lid.r, 1);
       return;
     }
 
@@ -73,17 +92,29 @@ export const createStarDive = ({ section, stage, image, star, cover }) => {
     image.style.transformOrigin = `${lid.x}px ${lid.y}px`;
     image.style.transform = `translate(${x - lid.x}px, ${y - lid.y}px) scale(${scale})`;
 
-    const near = lid.r * scale;
+    if (open === 0) {
+      placeStar(x, y, lid.r * scale, 1 - zoom);
+      stage.style.clipPath = '';
+      return;
+    }
+
+    // Opening: mid-screen by now, and here the shape itself has to change
     const far = (Math.hypot(w, h) / 2 / STAR_INNER) * 1.02; // the hole clears every corner
-    const r = near * (far / near) ** open;
+    const r = big * (far / big) ** open;
     const turn = open * Math.PI * 0.4; // turns by one point as it opens
-    placeStar(x, y, r, turn, 1 - zoom);
+    body.style.transform = 'none';
+    halo.style.opacity = 0;
+    cutStar(r, turn);
+    cut = false;
     const hole = r * (1 - (1 - open) ** 2);
-    stage.style.clipPath =
-      open > 0 ? `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${starPoints(x, y, hole, turn)}, 0 0)` : '';
+    stage.style.clipPath = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${starPoints(w / 2, h / 2, hole, turn)}, 0 0)`;
+  };
+  const refresh = () => {
+    measure();
+    render();
   };
 
-  render();
+  refresh();
   return gsap
     .timeline({
       defaults: { ease: 'none' },
@@ -93,7 +124,7 @@ export const createStarDive = ({ section, stage, image, star, cover }) => {
         start: 'top top',
         end: () => `+=${section.offsetHeight - stage.offsetHeight}`,
         scrub: true,
-        onRefresh: render,
+        onRefresh: refresh,
       },
     })
     .to(state, { zoom: 1, duration: OPEN_AT - 0.03, ease: 'sine.inOut' }, 0.03)

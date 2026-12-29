@@ -1,3 +1,5 @@
+import { play } from '../../Elements/sound';
+
 // The keyboard half of the profile's MacBook, tipped towards the viewer. Sizes are
 // in cqw, so it needs a size container (the laptop) around it.
 
@@ -10,24 +12,26 @@ const ROWS = [
   [['tab', 1.5], ...keys('Q W E R T Y U I O P [ ] \\')],
   [['caps', 1.75], ...keys("A S D F G H J K L ; '"), ['return', 1.75]],
   [['shift', 2.25], ...keys('Z X C V B N M , . /'), ['shift', 2.25]],
-  [...keys('fn ⌃ ⌥'), ['⌘', 1.25], ['', 5], ['⌘', 1.25], ['⌥'], ['←'], ['↑↓'], ['→']],
+  [...keys('fn ⌃ ⌥'), ['⌘', 1.25], ['space', 5], ['⌘', 1.25], ['⌥'], ['←'], ['↑↓'], ['→']],
 ];
 
 const KEY =
   'flex min-w-0 items-center justify-center rounded-[0.6cqw] bg-[linear-gradient(180deg,#1d1d20,#111113)] shadow-[inset_0_0.12cqw_0_rgba(255,255,255,0.14)]';
 
+const press = () => play('key');
+
 const Key = ({ label, width = 1 }) =>
   label === '↑↓' ? (
     <span className="flex min-w-0 flex-col gap-[0.25cqw]" style={{ flex: `${width} 1 0` }}>
       {['↑', '↓'].map((arrow) => (
-        <span key={arrow} className={`${KEY} flex-1 text-[0.9cqw] leading-none`}>
+        <span key={arrow} onPointerEnter={press} className={`${KEY} flex-1 text-[0.9cqw] leading-none`}>
           {arrow}
         </span>
       ))}
     </span>
   ) : (
-    <span className={`${KEY} ${label.length > 1 ? 'text-[1.05cqw]' : 'text-[1.7cqw]'}`} style={{ flex: `${width} 1 0` }}>
-      {label}
+    <span data-key={label} onPointerEnter={press} className={`${KEY} ${label.length > 1 ? 'text-[1.05cqw]' : 'text-[1.7cqw]'}`} style={{ flex: `${width} 1 0` }}>
+      {label !== 'space' && label}
     </span>
   );
 

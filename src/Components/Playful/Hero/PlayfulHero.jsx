@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { PROFILE } from '../../../data/profileData';
+import { play } from '../../Elements/sound';
 import HeroName from './HeroName';
 
 // The splash ends on this very name and photo (see PlayfulSplash), so they are
@@ -19,7 +20,11 @@ const PlayfulHero = ({ still = false }) => {
   const [awake, setAwake] = useState(() => !still && !document.querySelector('[data-splash]'));
   useEffect(() => {
     if (still) return undefined;
-    const wake = () => setAwake(true);
+    const wake = () => {
+      setAwake(true);
+      play('pop', 0.95); // the two tags, at their own delays
+      play('pop', 1.05);
+    };
     window.addEventListener('splash-open', wake);
     return () => window.removeEventListener('splash-open', wake);
   }, [still]);

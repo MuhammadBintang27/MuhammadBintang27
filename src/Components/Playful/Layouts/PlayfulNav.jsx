@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { NAV_ITEMS } from '../../../data/navData';
 import { VERSION_ROUTES, rememberVersion } from '../../../data/versionConfig';
+import SoundToggle from '../../Elements/SoundToggle';
 
 // Overshoot easing shared with the rest of the Playful theme (Hero tags,
 // About/Contact pop-ins) so the nav bounces with the same personality.
@@ -50,6 +51,7 @@ const PlayfulNav = () => {
       {/* Pills — always visible, drop in with a bounce on mount and wiggle on
           hover instead of sitting there inert. */}
       <div className="fixed right-4 top-4 z-[200] flex items-center gap-2 sm:right-6 sm:top-6 sm:gap-3">
+        <SoundToggle className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFFDF8] text-lg text-[#241A12] shadow-[3px_3px_0_rgba(36,26,18,0.18)] transition-colors hover:bg-[#F3E6CC]" />
         <motion.button
           initial={{ opacity: 0, y: -22, scale: 0.7 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}

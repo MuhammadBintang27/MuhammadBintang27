@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { usePresence, useReducedMotion } from 'framer-motion';
 import heroImage from '../../assets/images/hero/malam.webp';
+import { play } from '../Elements/sound';
+import LidScene from './LidScene';
 import StarMark from './StarMark';
-import { LID, STAR_HALO } from './ScrollRevealSection/starDive';
+import { STAR_HALO } from './ScrollRevealSection/starDive';
 
 const NIGHT = '5,6,10';
 // Dark everywhere except the pool of light under the desk lamp.
@@ -45,6 +47,7 @@ const InitialLoader = () => {
       return () => out.cancel();
     }
 
+    play('lamp');
     // Every fade starts before the last one ends, so the light never stops moving.
     const runs = [
       fade(offRef.current, [[0.9, 0], [0.62, 0.11], [0.78, 0.21], [0, 0.52], [0, 1]]),
@@ -70,32 +73,30 @@ const InitialLoader = () => {
       role="status"
       aria-label="Loading"
     >
-      {/* Framed exactly like the hero: cropped on phones, stretched from md up */}
-      <div className="absolute left-1/2 top-[50vh] h-[max(100vh,56.28vw)] w-[max(100vw,177.68vh)] -translate-x-1/2 -translate-y-1/2 md:left-0 md:top-0 md:h-screen md:w-full md:translate-x-0 md:translate-y-0">
+      <LidScene
+        star={
+          <>
+            <div className="absolute inset-0 opacity-50">
+              <div className="absolute inset-0 animate-pulse">
+                <StarMark />
+              </div>
+            </div>
+            <div ref={litStarRef} className="absolute inset-0 opacity-0">
+              <div className="absolute -inset-[150%]" style={{ background: STAR_HALO }} />
+              <div className="absolute inset-0">
+                <StarMark />
+              </div>
+            </div>
+          </>
+        }
+      >
         <div
           className="absolute inset-0"
           style={{ backgroundImage: `url(${heroImage})`, backgroundSize: '100% 100%' }}
         />
         <div ref={gloomRef} className="absolute inset-0" style={{ background: LAMPLIGHT }} />
         <div ref={offRef} className="absolute inset-0 bg-[#05060a]" />
-
-        <div
-          className="absolute aspect-square -translate-x-1/2 -translate-y-1/2"
-          style={{ left: `${LID.x * 100}%`, top: `${LID.y * 100}%`, height: `${LID.star * 200}%` }}
-        >
-          <div className="absolute inset-0 opacity-50">
-            <div className="absolute inset-0 animate-pulse">
-              <StarMark />
-            </div>
-          </div>
-          <div ref={litStarRef} className="absolute inset-0 opacity-0">
-            <div className="absolute -inset-[150%]" style={{ background: STAR_HALO }} />
-            <div className="absolute inset-0">
-              <StarMark />
-            </div>
-          </div>
-        </div>
-      </div>
+      </LidScene>
     </div>
   );
 };

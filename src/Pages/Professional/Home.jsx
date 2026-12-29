@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import MacBookDeck from '../../Components/Professional/Profile/MacBookDeck';
 import { PROFILE } from '../../data/profileData';
+import { play, playChordNote } from '../../Components/Elements/sound';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -26,6 +27,86 @@ const Line = ({ n, className = '', children }) => (
   </div>
 );
 
+// Text that can be typed out. Every letter keeps its place from the start, so nothing
+// moves while it is typed; screen readers get the plain text.
+const Typed = ({ text }) => (
+  <>
+    <span className="sr-only">{text}</span>
+    <span aria-hidden="true" data-typed="">
+      {[...text].map((letter, i) => (
+        <span key={i}>{letter}</span>
+      ))}
+    </span>
+  </>
+);
+
+const CARET = '0.08em 0 0 #d9ae5f';
+const SPEED = [12, 30, 120]; // letters per second: headline, other roles, bio
+
+// Goes down at once and comes back up slowly, lit from underneath like the real thing
+const pressKey = (key) =>
+  key?.animate(
+    [
+      { transform: 'translateY(9%) scale(0.9)', color: '#fff', boxShadow: '0 0 1.4cqw 0.3cqw rgba(217,174,95,0.85)' },
+      { transform: 'none', offset: 1 },
+    ],
+    { duration: 240, easing: 'ease-out' },
+  );
+
+// Types the lines out one after another, a caret on the last letter. Paused, for
+// the scroll to start. `laptop` has the keys to press; `inView` says whether anyone
+// is there to see and hear it.
+const typeOut = (lines, laptop, inView) => {
+  const keys = Object.fromEntries([...laptop.querySelectorAll('[data-key]')].map((key) => [key.dataset.key, key]));
+  const shown = lines.filter((line) => line.offsetParent); // some only exist from lg up
+  let caret;
+  let nextKey = 0;
+  const moveCaret = (letter) => {
+    if (caret) Object.assign(caret.style, { boxShadow: '', animation: '' });
+    caret = letter;
+    if (caret) caret.style.boxShadow = CARET;
+  };
+  const timeline = gsap.timeline({
+    paused: true,
+    onComplete: () => { if (caret) caret.style.animation = 'caret 1s step-end 10'; },
+  });
+  shown.forEach((line, i) => {
+    const letters = [...(line.querySelector('[data-typed]')?.children ?? [])];
+    timeline.from(line, { autoAlpha: 0, duration: letters.length ? 0.01 : 0.5 }, i ? '+=0.18' : 0);
+    if (!letters.length) return;
+    letters.forEach((letter) => { letter.style.visibility = 'hidden'; });
+    const typed = { count: 0 };
+    let before = 0;
+    timeline.to(typed, {
+      count: letters.length,
+      duration: letters.length / SPEED[i],
+      ease: 'none',
+      onUpdate: () => {
+        const count = Math.round(typed.count);
+        if (count === before) return;
+        // '' and not 'visible', which would show through a hidden laptop
+        for (let k = before; k < count; k++) letters[k].style.visibility = '';
+        for (let k = count; k < before; k++) letters[k].style.visibility = 'hidden';
+        const deleting = count < before;
+        before = count;
+        moveCaret(letters[count - 1]);
+        const now = performance.now();
+        if (now > nextKey && inView()) {
+          play('key');
+          const letter = letters[count - 1]?.textContent.toUpperCase();
+          pressKey(keys[deleting ? 'delete' : letter === ' ' ? 'space' : letter]);
+          nextKey = now + 40 + Math.random() * 30; // nobody types like a metronome
+        }
+      },
+    });
+  });
+  const clear = () => {
+    moveCaret(null);
+    shown.forEach((line) => line.querySelectorAll('[data-typed] > span').forEach((letter) => { letter.style.visibility = ''; }));
+  };
+  return { timeline, clear };
+};
+
 const Education = () => (
   <div className="mt-3 flex items-center gap-3 lg:mt-[1cqw] lg:gap-[1.1cqw]">
     <img src={PROFILE.education.logo} alt="" className="h-11 w-auto shrink-0 lg:h-[4.6cqw]" />
@@ -41,6 +122,7 @@ const Actions = ({ onOpenCv }) => (
   <div className="flex flex-wrap items-center gap-x-7 gap-y-3 text-sm font-bold lg:gap-x-[2.6cqw] lg:pt-[0.6cqw] lg:text-[1.75cqw]">
     <button
       type="button"
+      onPointerEnter={() => playChordNote(0)}
       onClick={onOpenCv}
       className="inline-flex items-center gap-2 rounded-lg bg-[#e8e0c2] px-6 py-3 text-[#0f1014] transition-colors duration-300 hover:bg-[#d9ae5f] lg:rounded-[0.9cqw] lg:px-[2.6cqw] lg:py-[1.3cqw]"
     >
@@ -49,6 +131,7 @@ const Actions = ({ onOpenCv }) => (
     </button>
     <a
       href="#contact"
+      onPointerEnter={() => playChordNote(2)}
       className="py-3 text-[#e8e0c2]/75 underline decoration-[#d9ae5f]/60 underline-offset-[6px] transition-colors duration-300 hover:text-[#e8e0c2]"
     >
       Find Me
@@ -84,6 +167,10 @@ const Home = ({ hold }) => {
   const laptopRef = useRef(null);
   const textRef = useRef(null);
   const belowRef = useRef(null);
+  const openCv = () => {
+    play('open');
+    setCvOpen(true);
+  };
 
   useLayoutEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -117,6 +204,22 @@ const Home = ({ hold }) => {
         )
         .to({}, { duration: 0.08 }); // a beat with the whole laptop in view
 
+      // The open file types itself out, and is quickly deleted again on the way back up
+      const { timeline: typing, clear } = typeOut([...textRef.current.children], laptopRef.current, () => {
+        const { top, bottom } = sectionRef.current.getBoundingClientRect();
+        return bottom > 0 && top < window.innerHeight;
+      });
+      ScrollTrigger.create({
+        trigger: sectionRef.current,
+        start: () => `top top-=${held(0.16)}`,
+        end: 'max', // a jump from the menu can land well past the section's own end
+        onEnter: () => {
+          showLaptop(true); // the same jump skips the trigger above
+          typing.timeScale(1).play();
+        },
+        onLeaveBack: () => typing.timeScale(4).reverse(),
+      });
+
       const reveal = (lines, share) =>
         gsap.from(lines, {
           y: 14,
@@ -130,8 +233,8 @@ const Home = ({ hold }) => {
             toggleActions: 'play none none reverse',
           },
         });
-      reveal(textRef.current.children, 0.16);
       reveal(belowRef.current.children, 0.72); // once the laptop has backed off it
+      return clear;
     }, sectionRef);
 
     return () => ctx.revert();
@@ -142,6 +245,7 @@ const Home = ({ hold }) => {
       ref={sectionRef}
       className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[linear-gradient(180deg,#0f1014_0%,#101117_100%)] py-16 lg:h-screen lg:py-0"
     >
+      <style>{'@keyframes caret{50%{box-shadow:none}}'}</style>
       {/* Lamplight around the laptop, from the same side as in the hero */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_80%_at_80%_60%,rgba(217,160,80,0.26),transparent_75%)]" />
 
@@ -160,7 +264,7 @@ const Home = ({ hold }) => {
               <span className="border-t-2 border-[#d9ae5f] bg-[#14151b] px-[2cqw] py-[1cqw] text-[#e8e0c2]">profile.md</span>
               <button
                 type="button"
-                onClick={() => setCvOpen(true)}
+                onClick={openCv}
                 className="border-t-2 border-transparent px-[2cqw] py-[1cqw] text-[#e8e0c2]/60 transition-colors duration-300 hover:text-[#e8e0c2]"
               >
                 CV.pdf
@@ -190,7 +294,7 @@ const Home = ({ hold }) => {
                     style={{ fontFamily: CONDENSED }}
                   >
                     <span aria-hidden="true" className="text-[#d9ae5f]"># </span>
-                    {headline}
+                    <Typed text={headline} />
                   </h2>
                 </Line>
                 <Line n={2}>
@@ -198,14 +302,14 @@ const Home = ({ hold }) => {
                     className="text-[4.4cqw] font-semibold leading-snug text-[#d9ae5f] lg:text-[2.9cqw]"
                     style={{ fontFamily: CONDENSED }}
                   >
-                    {otherRoles.join(', ')}
+                    <Typed text={otherRoles.join(', ')} />
                   </p>
                 </Line>
                 <Line n={3} className="hidden lg:grid">
-                  <p className="text-[1.9cqw] leading-normal text-[#e8e0c2]/75">{PROFILE.bio}</p>
+                  <p className="text-[1.9cqw] leading-normal text-[#e8e0c2]/75"><Typed text={PROFILE.bio} /></p>
                 </Line>
                 <Line n={4} className="hidden lg:grid">
-                  <Actions onOpenCv={() => setCvOpen(true)} />
+                  <Actions onOpenCv={openCv} />
                 </Line>
               </div>
             </div>
@@ -223,7 +327,7 @@ const Home = ({ hold }) => {
           <Education />
         </div>
         <p className="leading-relaxed text-[#e8e0c2]/75">{PROFILE.bio}</p>
-        <Actions onOpenCv={() => setCvOpen(true)} />
+        <Actions onOpenCv={openCv} />
       </div>
 
       {/* CV Modal */}

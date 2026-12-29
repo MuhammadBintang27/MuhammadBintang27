@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FiArrowUpRight } from "react-icons/fi";
 import ScrollLineDivider from "../SectionDivider/ScrollLineDivider";
 import { PROJECTS } from "../../../data/projectsData";
+import { playChordNote } from "../../Elements/sound";
 
 // Touch has no hover, so mobile gets a long-press-to-peek gesture instead:
 // hold a row to preview the image, release to dismiss; a plain tap still
@@ -43,6 +44,7 @@ const ProjectsSection = () => {
     longPressTimerRef.current = window.setTimeout(() => {
       longPressFiredRef.current = true;
       setLongPressIndex(index);
+      playChordNote(index);
       navigator.vibrate?.(15);
     }, LONG_PRESS_MS);
   };
@@ -167,13 +169,14 @@ const ProjectsSection = () => {
                 initial={{ opacity: 0, y: 36 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
+                onViewportEnter={() => playChordNote(index, index * 0.07)}
                 transition={{ duration: 0.55, delay: index * 0.07, ease: [0.22, 1, 0.36, 1] }}
                 className="group border-t border-white/10 last:border-b last:border-white/10"
               >
                 <button
                   type="button"
                   onClick={() => navigate(`/projects/${project.slug}`)}
-                  onMouseEnter={() => setHoveredIndex(index)}
+                  onMouseEnter={() => { setHoveredIndex(index); playChordNote(index); }}
                   onMouseLeave={() => setHoveredIndex(null)}
                   onTouchStart={(e) => handleTouchStart(e, index)}
                   onTouchMove={handleTouchMove}

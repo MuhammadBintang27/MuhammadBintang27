@@ -1,4 +1,5 @@
-import { memo } from 'react';
+import { memo, useEffect } from 'react';
+import { play, playNote } from '../../Elements/sound';
 
 export const GOLD = '#F0A716';
 const RED = '#E5301E';
@@ -141,6 +142,18 @@ const Pour = ({ color, at, seed, w, h }) => {
 // Three heavy throws at the bare page, then a pour that covers everything.
 const ThrownPaint = memo(() => {
   const [w, h] = [window.innerWidth, window.innerHeight];
+  useEffect(() => {
+    // Next tick, so StrictMode's double run in dev does not play it all twice
+    const id = setTimeout(() => {
+      THROWS.forEach(({ from, x, at }, i) => {
+        play('whoosh', at, undefined, from[0] < 0 ? -0.7 : from[0] > 100 ? 0.7 : 0); // from its own side
+        play('splat', at + FLIGHT, undefined, (x - 50) / 60);
+        playNote(-12 + [0, 4, 7][i], at + FLIGHT); // each hit a step higher: C, E, G
+      });
+      play('pour', POUR.at);
+    });
+    return () => clearTimeout(id);
+  }, []);
   return (
     <>
       <style>{KEYFRAMES}</style>

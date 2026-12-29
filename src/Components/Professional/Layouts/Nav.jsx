@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { NAV_ITEMS } from "../../../data/navData";
 import { VERSION_ROUTES, rememberVersion } from "../../../data/versionConfig";
+import SoundToggle from "../../Elements/SoundToggle";
 
 const Nav = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -44,7 +45,8 @@ const Nav = () => {
   return (
     <>
       {/* Hamburger / Close button — always visible */}
-      <div className="fixed right-4 top-4 z-[200] sm:right-6 sm:top-6">
+      <div className="fixed right-4 top-4 z-[200] flex items-center gap-2 sm:right-6 sm:top-6">
+        <SoundToggle className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0f1014]/80 text-white backdrop-blur-md transition hover:border-white/30" />
         <button
           onClick={() => setIsOpen((v) => !v)}
           aria-label={isOpen ? "Close menu" : "Open menu"}

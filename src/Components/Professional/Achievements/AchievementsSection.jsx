@@ -4,7 +4,14 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import ScrollLineDivider from '../SectionDivider/ScrollLineDivider';
 import { ACHIEVEMENTS } from '../../../data/achievementsData';
+import { play, playChordNote, stepSound } from '../../Elements/sound';
 gsap.registerPlugin(ScrollTrigger);
+
+// The card's own rustle, with a note a step higher for every card that is out
+const withNote = (name) => (count) => {
+  play(name);
+  playChordNote(count);
+};
 
 const computeScale = () => Math.min(1, window.innerWidth / 1400);
 
@@ -103,6 +110,7 @@ const AchievementsSection = () => {
 
         setInitialPositions();
 
+        const spreadSound = stepSound(withNote('open'), withNote('close'));
         const spreadTimeline = gsap.timeline({
           defaults: { ease: 'power3.out' },
           scrollTrigger: {
@@ -115,6 +123,10 @@ const AchievementsSection = () => {
             anticipatePin: 1,
             invalidateOnRefresh: true,
             onRefresh: setInitialPositions,
+            onUpdate: (self) => {
+              const time = self.progress * self.animation.duration();
+              spreadSound(ACHIEVEMENTS.filter((_, i) => time > i * 0.14 + 0.02).length, self.isActive);
+            },
           },
         });
 
@@ -149,6 +161,7 @@ const AchievementsSection = () => {
 
         const getDistance = () => Math.max(track.scrollWidth - viewport.clientWidth, 0);
 
+        const slideSound = stepSound(withNote('slide'), withNote('slide'));
         gsap.to(track, {
           x: () => -getDistance(),
           ease: 'none',
@@ -156,6 +169,7 @@ const AchievementsSection = () => {
             trigger: sectionRef.current,
             start: 'top top',
             end: () => `+=${getDistance()}`,
+            onUpdate: (self) => slideSound(Math.round(self.progress * (ACHIEVEMENTS.length - 1)), self.isActive),
             scrub: true,
             pin: sectionRef.current,
             anticipatePin: 1,

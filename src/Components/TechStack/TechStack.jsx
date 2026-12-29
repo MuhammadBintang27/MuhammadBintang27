@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { motion } from 'framer-motion';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { RoundedBox, Text, useTexture } from '@react-three/drei';
+import { play } from '../Elements/sound';
 import { TECH_STACK_BASE, TECH_STACK_COLORS } from '../../data/techStackData';
 
 const buildTechKeys = (theme) => {
@@ -248,7 +249,7 @@ const Keycap = ({ skill, isSelected, isHovered, onHoverChange, isTouch, requestS
         onPointerOver={isTouch ? undefined : handleHoverStart}
         onPointerMove={isTouch ? undefined : handleHoverStart}
         onPointerOut={isTouch ? undefined : handleHoverEnd}
-        onClick={isTouch ? handleTap : undefined}
+        onClick={isTouch ? handleTap : () => play('key')}
       >
         <boxGeometry args={[0.8, 0.8, 0.88]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
@@ -427,6 +428,9 @@ const InvalidateOnPointerActivity = () => {
 
 const TechStack = ({ theme = 'professional' }) => {
   const [hoveredSkill, setHoveredSkill] = useState(null);
+  useEffect(() => {
+    if (hoveredSkill) play('key'); // hovering or tapping presses the cap down
+  }, [hoveredSkill]);
   const canvasWrapRef = useRef(null);
   const directionalLightRef = useRef(null);
   // The key light's shadow map is expensive to recompute (a full extra

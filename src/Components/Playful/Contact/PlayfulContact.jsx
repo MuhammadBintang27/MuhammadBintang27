@@ -1,6 +1,10 @@
 import { motion } from 'framer-motion';
 import { FaArrowRight } from 'react-icons/fa';
 import { CONTACTS } from '../../../data/contactsData';
+import { play, playNote } from '../../Elements/sound';
+
+// One marimba note per badge, in semitones above C
+const NOTES = [0, 2, 4, 7, 9];
 
 // Playful finale — no longer a neat card, but a full-bleed "cat tumpah"
 // (spilled paint): red pours IN from the top edge as a splash crown, floods a
@@ -98,6 +102,7 @@ const PlayfulContact = () => (
       whileInView="show"
       viewport={{ once: true, amount: 0.25 }}
       variants={{ show: { transition: { staggerChildren: 0.1, delayChildren: 0.05 } } }}
+      onViewportEnter={() => { play('splat'); play('pop', 0.15); play('pop', 0.35); }} // the spill, the title, the button
       className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center px-2 pb-[118px] pt-[132px] text-center sm:pb-[200px] sm:pt-[176px]"
     >
       <motion.p
@@ -140,6 +145,7 @@ const PlayfulContact = () => (
         whileHover={{ rotate: -2, scale: 1.03 }}
         whileTap={{ scale: 0.97 }}
         href="mailto:muhammad.bintang.indra@gmail.com"
+        onPointerEnter={() => play('boing')}
         className="group mt-9 inline-flex items-center gap-3 rounded-full bg-[#241A12] px-8 py-3.5 text-base font-bold text-[#FFFDF8] shadow-[5px_5px_0_rgba(36,26,18,0.28)] transition-colors hover:bg-[#3a2a1c] active:translate-y-0.5"
       >
         Say Hello
@@ -161,6 +167,8 @@ const PlayfulContact = () => (
             initial={{ opacity: 0, y: 20, scale: 0.8 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true, amount: 0.4 }}
+            onViewportEnter={() => playNote(NOTES[index % NOTES.length], 0.15 + index * 0.07)}
+            onPointerEnter={() => playNote(NOTES[index % NOTES.length])}
             transition={{ duration: 0.4, delay: 0.15 + index * 0.07, ease: [0.34, 1.56, 0.64, 1] }}
             className="group flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-[#241A12]/10 bg-[#FFFDF8] shadow-[4px_5px_0_rgba(36,26,18,0.24)] transition-transform duration-200 hover:-translate-y-1 hover:rotate-[8deg] active:translate-y-0 sm:h-16 sm:w-16"
           >

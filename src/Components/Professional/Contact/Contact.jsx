@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import ScrollLineDivider from '../SectionDivider/ScrollLineDivider';
 import { CONTACTS as contacts } from '../../../data/contactsData';
+import { playChordNote } from '../../Elements/sound';
 
 const Contact = () => (
   <>
@@ -42,6 +43,8 @@ const Contact = () => (
               initial={{ opacity: 0, y: 24, scale: 0.85 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: true, margin: '-60px' }}
+              onViewportEnter={() => playChordNote(index, index * 0.08)}
+              onPointerEnter={() => playChordNote(index)}
               transition={{ duration: 0.45, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
               className="group flex h-24 w-24 items-center justify-center rounded-full bg-yellow-400 shadow-[0_0_28px_rgba(250,204,21,0.55)] transition-all duration-300 hover:scale-110 hover:shadow-[0_0_42px_rgba(250,204,21,0.80)] sm:h-28 sm:w-28"
             >

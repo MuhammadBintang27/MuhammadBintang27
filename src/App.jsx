@@ -1,16 +1,20 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import {
   BrowserRouter as Router,
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from "react-router-dom";
 import LayoutWeb from "./Components/Professional/Layouts/Layout";
 import VersionChooser from "./Pages/VersionChooser";
 import MainLayout from "./Pages/Professional/MainLayout";
 import InitialLoader from "./Components/Professional/InitialLoader";
 import PlayfulSplash from "./Components/Playful/Splash/PlayfulSplash";
+import PlayfulEntry from "./Components/Playful/Splash/PlayfulEntry";
+import CalmEntry from "./Components/Professional/CalmEntry";
 import SplashGate from "./Components/Elements/SplashGate";
+import { setMusic } from "./Components/Elements/sound";
 import CinematicScrollProvider from "./Components/Elements/CinematicScrollProvider";
 
 const ProjectDetail = lazy(() => import("./Pages/Professional/ProjectDetail"));
@@ -36,15 +40,24 @@ const NotFound = () => (
   </LayoutWeb>
 );
 
+// Lives above the routes, so the music plays on from page to page
+const Music = () => {
+  const { pathname } = useLocation();
+  const theme = pathname.startsWith("/playful") ? "playful" : /^\/(calm|projects)/.test(pathname) ? "calm" : null;
+  useEffect(() => setMusic(theme), [theme]);
+  return null;
+};
+
 const App = () => (
   <CinematicScrollProvider>
     <Router>
+      <Music />
       <Routes>
         <Route path="/" element={<VersionChooser />} />
         <Route
           path="/calm"
           element={
-            <SplashGate key="splash-calm" Loader={InitialLoader}>
+            <SplashGate key="splash-calm" Entry={CalmEntry} Loader={InitialLoader}>
               <MainLayout />
             </SplashGate>
           }
@@ -62,7 +75,7 @@ const App = () => (
         <Route
           path="/playful"
           element={
-            <SplashGate key="splash-playful" Loader={PlayfulSplash} preload={loadPlayfulMainLayout}>
+            <SplashGate key="splash-playful" Entry={PlayfulEntry} Loader={PlayfulSplash} preload={loadPlayfulMainLayout}>
               <Suspense fallback={<div className="h-screen bg-[#F2E1C4]" />}>
                 <PlayfulMainLayout />
               </Suspense>

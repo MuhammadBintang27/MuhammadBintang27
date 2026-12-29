@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FaFileDownload, FaArrowRight } from 'react-icons/fa';
 import { PROFILE } from '../../../data/profileData';
+import { play } from '../../Elements/sound';
 
 const scrollToContact = () => {
   const el = document.getElementById('contact');
@@ -40,6 +41,8 @@ const PlayfulAbout = () => {
         whileInView={{ opacity: 1, x: 0, rotate: 0, scale: 1 }}
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 0.65, ease: [0.34, 1.56, 0.64, 1] }}
+        onViewportEnter={() => { play('slide'); play('pop', 0.4); }} // photo, then its pill
+        onPointerEnter={() => play('boing')}
         className="relative mx-auto w-full max-w-[22rem] md:mx-0"
       >
         <motion.div
@@ -93,6 +96,7 @@ const PlayfulAbout = () => {
         whileInView="show"
         viewport={{ once: true, amount: 0.3 }}
         variants={{ show: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } } }}
+        onViewportEnter={() => [0.1, 0.22, 0.34, 0.46].forEach((at) => play('pop', at))}
         className="mt-8 text-center md:mt-0 md:text-left"
       >
         <motion.h2
@@ -124,7 +128,8 @@ const PlayfulAbout = () => {
             whileHover={{ rotate: -2, scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             type="button"
-            onClick={() => setCvOpen(true)}
+            onPointerEnter={() => play('pop')}
+            onClick={() => { play('open'); setCvOpen(true); }}
             className="group inline-flex items-center gap-3 rounded-full bg-[#E5301E] px-7 py-3 text-base font-bold text-[#FFFDF8] shadow-[4px_4px_0_rgba(36,26,18,0.18)] transition-colors hover:bg-[#C22112] active:translate-y-0.5"
           >
             <FaFileDownload className="h-4 w-4 transition-transform group-hover:-translate-y-0.5" />
@@ -138,6 +143,7 @@ const PlayfulAbout = () => {
             whileHover={{ rotate: 2, scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             type="button"
+            onPointerEnter={() => play('pop')}
             onClick={scrollToContact}
             className="group inline-flex items-center gap-3 rounded-full bg-[#241A12] px-7 py-3 text-base font-bold text-[#FFFDF8] shadow-[4px_4px_0_rgba(36,26,18,0.18)] transition-colors hover:bg-[#3a2a1c] active:translate-y-0.5"
           >

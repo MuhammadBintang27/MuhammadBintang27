@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { EXPERIENCES } from '../../../data/experienceData';
+import { play, stepSound } from '../../Elements/sound';
 import { BugSticker } from '../Layouts/ThreadStickers';
 import Phase from './Phase';
 import PouringCan from './PouringCan';
@@ -80,14 +81,22 @@ const River = ({ river, size, width, wide, progress }) => {
   const target = useTransform(progress, river.hopAt);
   const pos = useSpring(target, { stiffness: 260, damping: 34, mass: 0.6 });
   const [step, setStep] = useState(0);
-  useMotionValueEvent(pos, 'change', (v) => setStep(Math.max(0, Math.min(river.hops, Math.round(v)))));
+  const ref = useRef(null);
+  const seen = useInView(ref); // jumping past the section must not play the whole walk
+  const [walkSound] = useState(() => stepSound('step', 'erase'));
+  useMotionValueEvent(pos, 'change', (v) => {
+    const next = Math.max(0, Math.min(river.hops, Math.round(v)));
+    walkSound(next, seen);
+    if (seen && next > step && next === river.hops) play('pour'); // the puddle
+    setStep(next);
+  });
   const d = useTransform(pos, (v) => river.outline(v * river.hop));
   const x = useTransform(pos, (v) => river.at(v * river.hop).x - size / 2);
   const y = useTransform(pos, (v) => river.at(v * river.hop).y - size / 2);
   const jump = useTransform(pos, (v) => (still ? 0 : -Math.abs(Math.sin(Math.PI * v)) * size * 0.45));
   const passed = (s) => s < step * river.hop;
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+    <div ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0">
       <svg className="absolute inset-0 h-full w-full overflow-visible">
         <motion.path d={d} fill={PAINT} />
         {river.bubbles.map((b) => (

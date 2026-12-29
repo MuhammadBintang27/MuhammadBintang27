@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePresence, useReducedMotion } from 'framer-motion';
 import PlayfulHero from '../Hero/PlayfulHero';
+import { play, playNote } from '../../Elements/sound';
 import { GLYPHS } from './nameShape';
 import ThrownPaint, { COVERED, GOLD, tongues } from './ThrownPaint';
 
@@ -204,6 +205,12 @@ const PlayfulSplash = () => {
       hole.current.style.visibility = 'visible';
       paint.current.style.display = 'none';
       running = [toss, opening];
+      if (!still) {
+        play('toss');
+        play('slap', (TOSS * 0.68) / 1000); // where tossFrames lands
+        playNote(0, (TOSS * 0.68) / 1000); // and the C the throws were climbing to
+        play('pour', (TOSS + 60) / 1000);
+      }
       // The camera sets off while the last of the paint is still running off
       timer = setTimeout(() => setShown(true), time(TOSS + 60 + OPEN * 0.8));
     });
@@ -226,6 +233,8 @@ const PlayfulSplash = () => {
       remove();
       return undefined;
     }
+    play('zoom');
+    [0, 4, 7, 11, 14].forEach((n, i) => playNote(n, 1.02 + i * 0.075)); // Cmaj9, where the music starts
     const flight = sheet.current.animate(path.current.frames, { duration: FLIGHT, fill: 'forwards' });
     flight.onfinish = remove;
     return () => {

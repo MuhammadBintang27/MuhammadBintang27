@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ACHIEVEMENTS } from '../../../data/achievementsData';
+import { stepSound } from '../../Elements/sound';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -207,6 +208,8 @@ const PlayfulAchievements = () => {
         };
         stack();
 
+        const startOf = (i) => 0.2 + i * 0.12;
+        const fanSound = stepSound('open', 'close');
         const tl = gsap.timeline({
           defaults: { ease: 'power3.out' },
           scrollTrigger: {
@@ -219,7 +222,11 @@ const PlayfulAchievements = () => {
             anticipatePin: 1,
             invalidateOnRefresh: true,
             onRefresh: stack,
-            onUpdate: measure,
+            onUpdate: (self) => {
+              measure();
+              const time = self.progress * self.animation.duration();
+              fanSound(ACHIEVEMENTS.filter((_, i) => time > startOf(i)).length, self.isActive);
+            },
           },
         });
 
@@ -230,7 +237,7 @@ const PlayfulAchievements = () => {
         // fades the cards away.
         tl.to({}, { duration: 0.15 });
         ACHIEVEMENTS.forEach((_, i) => {
-          const at = 0.2 + i * 0.12;
+          const at = startOf(i);
           tl.to(cards[i], { x: 0, y: 0 }, at);
           tl.to(inners[i], { rotate: ROTATE[i] }, at);
         });
@@ -259,6 +266,7 @@ const PlayfulAchievements = () => {
       mm.add('(max-width: 1023px)', () => {
         measureMobile();
         const distance = () => Math.max(trackEl.scrollWidth - viewport.clientWidth, 0);
+        const slideSound = stepSound('slide', 'slide');
         const tween = gsap.to(trackEl, {
           x: () => -distance(),
           ease: 'none',
@@ -272,6 +280,7 @@ const PlayfulAchievements = () => {
             anticipatePin: 1,
             invalidateOnRefresh: true,
             onRefresh: measureMobile,
+            onUpdate: (self) => slideSound(Math.round(self.progress * (ACHIEVEMENTS.length - 1)), self.isActive),
           },
         });
         return () => tween.kill();

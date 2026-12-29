@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiArrowUpRight } from 'react-icons/fi';
 import { PROJECTS } from '../../../data/projectsData';
+import { play } from '../../Elements/sound';
 
 // Playful twin of the professional ProjectsSection — identical concept (a full
 // width numbered work list with a cursor-following image preview) reskinned in
@@ -48,6 +49,7 @@ const PlayfulProjects = () => {
     longPressTimerRef.current = window.setTimeout(() => {
       longPressFiredRef.current = true;
       setLongPressIndex(index);
+      play('pop');
       navigator.vibrate?.(15);
     }, LONG_PRESS_MS);
   };
@@ -182,13 +184,14 @@ const PlayfulProjects = () => {
               initial={{ opacity: 0, y: 36, rotate: index % 2 === 0 ? -1.5 : 1.5 }}
               whileInView={{ opacity: 1, y: 0, rotate: 0 }}
               viewport={{ once: true, margin: '-60px' }}
+              onViewportEnter={() => play('pop', index * 0.07)}
               transition={{ duration: 0.5, delay: index * 0.07, ease: [0.34, 1.56, 0.64, 1] }}
               className="group border-t-2 border-[#FFFDF8]/25 last:border-b-2 last:border-[#FFFDF8]/25"
             >
               <button
                 type="button"
                 onClick={() => navigate(`/playful/projects/${project.slug}`)}
-                onMouseEnter={() => setHoveredIndex(index)}
+                onMouseEnter={() => { setHoveredIndex(index); play('pop'); }}
                 onMouseLeave={() => setHoveredIndex(null)}
                 onTouchStart={(e) => handleTouchStart(e, index)}
                 onTouchMove={handleTouchMove}

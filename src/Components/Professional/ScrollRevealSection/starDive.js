@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { playChordNote, stepSound } from '../../Elements/sound';
 
 // One star carries the visitor from the splash to the profile: it is the
 // logo on the laptop lid, and on scroll the camera dives into it and it opens onto Home.
@@ -42,6 +43,9 @@ const lidStar = (w, h, cover) => {
 };
 
 // Scroll-scrubbed timeline of the dive, one unit long; each hero adds its own text to it.
+// The star opening: a run up the chord
+const shine = () => [0, 1, 2, 3, 4].forEach((step) => playChordNote(step, step * 0.07));
+
 export const createStarDive = ({ section, stage, image, star, cover }) => {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = { zoom: 0, open: 0 };
@@ -114,6 +118,8 @@ export const createStarDive = ({ section, stage, image, star, cover }) => {
     render();
   };
 
+  const diveSound = stepSound('drift', 'driftBack');
+  const openSound = stepSound(shine, shine);
   refresh();
   return gsap
     .timeline({
@@ -125,6 +131,10 @@ export const createStarDive = ({ section, stage, image, star, cover }) => {
         end: () => `+=${section.offsetHeight - stage.offsetHeight}`,
         scrub: true,
         onRefresh: refresh,
+        onUpdate: ({ progress, isActive }) => {
+          diveSound(Math.round(progress * 5), isActive);
+          openSound(progress > OPEN_AT ? 1 : 0, isActive);
+        },
       },
     })
     .to(state, { zoom: 1, duration: OPEN_AT - 0.03, ease: 'sine.inOut' }, 0.03)

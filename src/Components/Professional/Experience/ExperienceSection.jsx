@@ -1,9 +1,10 @@
-import { useRef, useSyncExternalStore } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
-import { MotionConfig, motion, useInView, useScroll, useSpring, useTransform } from 'framer-motion';
+import { MotionConfig, motion, useInView, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion';
 import { FiArrowUpRight } from 'react-icons/fi';
 import { EXPERIENCES } from '../../../data/experienceData';
 import { PROJECTS } from '../../../data/projectsData';
+import { playChordNote, stepSound } from '../../Elements/sound';
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -40,11 +41,20 @@ const useFlowProgress = (ref) => {
   return useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.4 });
 };
 
+// Climbs through the music's chord as the light runs along a phase, and back down.
+const climb = (count) => playChordNote(count, 0, 'tick');
+const useFlowSound = (ref, progress) => {
+  const seen = useInView(ref);
+  const [sound] = useState(() => stepSound(climb, climb));
+  useMotionValueEvent(progress, 'change', (v) => sound(Math.round(v * 8), seen));
+};
+
 // The rail is the left side; the flow branches over the top, down the right
 // and back along the bottom to rejoin it.
 const PhaseFrame = ({ children }) => {
   const ref = useRef(null);
   const progress = useFlowProgress(ref);
+  useFlowSound(ref, progress);
   return (
     <div ref={ref} className="relative py-10 pl-9 pr-8 sm:py-12 sm:pl-14 sm:pr-12">
       <ChevronStrip dir="right" progress={progress} range={[0, 0.35]} className="left-[18px] right-[20px] top-0 h-[17px]" />
@@ -120,6 +130,7 @@ const RailList = () => {
 const SnakeRow = ({ item, index, last }) => {
   const ref = useRef(null);
   const progress = useFlowProgress(ref);
+  useFlowSound(ref, progress);
   const flip = index % 2 === 1;
   return (
     <li ref={ref} className="relative flex min-h-[62vh] items-center px-[5.5vw] py-20">
